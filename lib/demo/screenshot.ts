@@ -116,18 +116,39 @@ async function shoot(browser: Browser, url: URL, mobile: boolean): Promise<Shot 
 }
 
 /** Above-the-fold screenshots (desktop + phone) plus the brand colour. Returns null when no browser is available. */
+async function launchBrowser(): Promise<Browser> {
+  const { chromium } = await import("playwright-core");
+  if (process.env.VERCEL) {
+    // Vercel: no Chrome installed, so use a serverless build of Chromium.
+    const sparticuz = (await import("@sparticuz/chromium")).default;
+    return chromium.launch({
+      executablePath: await sparticuz.executablePath(),
+      args: sparticuz.args.filter((arg) => arg !== "--single-process"),
+      headless: true,
+    });
+  }
+  return chromium.launch({ channel: "chrome", headless: true });
+}
+
 export async function captureFold(url: URL): Promise<Fold | null> {
   let browser: Browser;
   try {
-    // Loaded on demand: on serverless hosts (no Chrome, and playwright can't even load) this fails and the
-    // demo simply falls back to the version without a screenshot instead of crashing the whole request.
-    const { chromium } = await import("playwright-core");
-    browser = await chromium.launch({ channel: "chrome", headless: true });
-  } catch {
+    browser = await launchBrowser();
+  } catch (e) {
+    // No browser available: the demo falls back to the version without a screenshot.
+    console.error("browser launch failed", e instanceof Error ? e.message : e);
     return null;
   }
   try {
-    const [desktop, mobile] = await Promise.all([shoot(browser, url, false), shoot(browser, url, true)]);
+    // On a small serverless function, one page at a time keeps memory in check.
+    let desktop: Shot | null;
+    let mobile: Shot | null;
+    if (process.env.VERCEL) {
+      desktop = await shoot(browser, url, false);
+      mobile = await shoot(browser, url, true);
+    } else {
+      [desktop, mobile] = await Promise.all([shoot(browser, url, false), shoot(browser, url, true)]);
+    }
     const main = desktop ?? mobile;
     if (!main) return null;
     return {

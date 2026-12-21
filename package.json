@@ -11,6 +11,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.23.0",
     "@base-ui/react": "^1.10.0",
+    "@sparticuz/chromium": "^148.0.0",
     "@vercel/blob": "^3.0.0",
     "cheerio": "^1.2.0",
     "class-variance-authority": "^0.7.1",
