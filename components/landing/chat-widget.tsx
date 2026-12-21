@@ -90,15 +90,55 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
     bottomRef.current?.scrollIntoView({ block: "end" });
   }, [messages, thinking, chars, open]);
 
+  // Everything Voicechat's assistant may talk about, built from the page's own content.
+  function knowledge() {
+    const parts = [
+      `Voicechat: ${t.hero.titleA} ${t.hero.titleB}. ${t.hero.body}`,
+      `${t.workflow.title} ${t.workflow.tasks.join("; ")}.`,
+      `${t.voice.title} ${t.voice.body} ${t.voice.points.map((p) => `${p.title}: ${p.text}`).join(" ")}`,
+      `${t.how.title}: ${t.how.steps.map((s) => `${s.title} - ${s.description}`).join(" ")}`,
+      t.dashboard.description,
+      ...t.faq.items.map((f) => `${f.q} ${f.a}`),
+    ];
+    return parts.join("\n").slice(0, 9000);
+  }
+
   function ask(question: string) {
     const match = w.items.find((i: Item) => i.question.toLowerCase() === question.trim().toLowerCase());
-    setMessages((m) => [...m, { role: "user", text: question }]);
+    const history = [...messages, { role: "user" as const, text: question }];
+    setMessages(history);
     setThinking(true);
-    timer.current = setTimeout(() => {
+    if (match) {
+      // The bubbles have set answers (instant, with a result label).
+      timer.current = setTimeout(() => {
+        setThinking(false);
+        setChars(0);
+        setPending({ text: match.answer, result: match.result });
+      }, 900);
+      return;
+    }
+    // Anything typed or spoken gets a real answer.
+    void (async () => {
+      let text = t.demo.chat.error;
+      try {
+        const res = await fetch("/api/demo/chat", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            name: "Voicechat",
+            kind: "self",
+            knowledge: knowledge(),
+            messages: history.filter((m, i) => !(i === 0 && m.role === "assistant")).map((m) => ({ role: m.role, content: m.text })),
+          }),
+        });
+        if (res.ok) text = ((await res.json()) as { text?: string }).text || text;
+      } catch {
+        // keep the friendly error text
+      }
       setThinking(false);
       setChars(0);
-      setPending(match ? { text: match.answer, result: match.result } : { text: w.fallback });
-    }, 900);
+      setPending({ text });
+    })();
   }
 
   function openChat(question?: string) {

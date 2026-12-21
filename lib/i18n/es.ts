@@ -188,13 +188,6 @@ export const es = {
       rate: "Demasiadas demos seguidas. Espera un poco e inténtalo de nuevo.",
       server: "Algo ha ido mal al preparar la demo. Inténtalo otra vez.",
     },
-    ready: {
-      title: "Tu demo está lista",
-      copy: "Copiar",
-      copied: "Copiado",
-      open: "Ver demo",
-      again: "Nueva demo",
-    },
     chat: {
       pill: "¿Necesitas ayuda?",
       titlePrefix: "Asistente de",

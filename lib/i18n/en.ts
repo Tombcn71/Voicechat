@@ -190,13 +190,6 @@ export const en: Dict = {
       rate: "Too many demos in a row. Wait a moment and try again.",
       server: "Something went wrong preparing the demo. Please try again.",
     },
-    ready: {
-      title: "Your demo is ready",
-      copy: "Copy",
-      copied: "Copied",
-      open: "View demo",
-      again: "New demo",
-    },
     chat: {
       pill: "Need help?",
       titlePrefix: "Assistant of",

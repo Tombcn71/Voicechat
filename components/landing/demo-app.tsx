@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Check, Copy, ExternalLink, Loader2, RotateCcw, Sparkles } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Loader2, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import type { Dict, Locale } from "@/lib/i18n";
 import type { DemoResponse } from "@/lib/demo/types";
@@ -16,8 +16,6 @@ export function DemoApp({ t, lang }: { t: Dict; lang: Locale }) {
   const [step, setStep] = useState(0);
   const [error, setError] = useState<ErrorKey | null>(null);
   const [data, setData] = useState<DemoResponse | null>(null);
-  const [copied, setCopied] = useState(false);
-  const linkRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!loading) return;
@@ -31,24 +29,13 @@ export function DemoApp({ t, lang }: { t: Dict; lang: Locale }) {
   }
 
 
-  async function copy(link: string) {
-    try {
-      await navigator.clipboard.writeText(link);
-    } catch {
-      // Clipboard API blocked (http, iframe, permissions): select the text and use the old way.
-      linkRef.current?.select();
-      document.execCommand("copy");
-    }
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  }
-
   async function start(value: string) {
     if (!value.trim() || loading) return;
     setUrl(value);
     setError(null);
     setStep(0);
     setLoading(true);
+    let leaving = false;
     try {
       const res = await fetch("/api/demo", {
         method: "POST",
@@ -59,13 +46,18 @@ export function DemoApp({ t, lang }: { t: Dict; lang: Locale }) {
       if (!res.ok) {
         setError(json.error && json.error in d.errors ? json.error : "server");
       } else {
-        setCopied(false);
+        if (json.shareUrl) {
+          // Straight to the demo: the short link is simply the address in the browser bar.
+          leaving = true;
+          window.location.replace(json.shareUrl);
+          return;
+        }
         setData(json);
       }
     } catch {
       setError("server");
     } finally {
-      setLoading(false);
+      if (!leaving) setLoading(false);
     }
   }
 
@@ -77,75 +69,8 @@ export function DemoApp({ t, lang }: { t: Dict; lang: Locale }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // No short link (storage unavailable): just show the demo itself.
-  if (data && !data.shareUrl) return <DemoStage data={data} lang={lang} d={d} />;
-
-  if (data?.shareUrl) {
-    const link = data.shareUrl;
-    return (
-      <section className="relative overflow-hidden">
-        <div
-          aria-hidden
-          className="absolute inset-x-0 top-0 -z-10 h-[40rem] bg-[radial-gradient(50%_60%_at_50%_20%,var(--color-blush),transparent)]"
-        />
-        <div className="mx-auto flex max-w-3xl flex-col items-center px-4 py-16 text-center sm:px-6 lg:py-24">
-          <span className="flex size-12 items-center justify-center rounded-full bg-brand-soft text-brand">
-            <Check className="size-6" />
-          </span>
-          <h1 className="mt-5 text-3xl font-bold tracking-tight text-balance sm:text-4xl">{d.ready.title}</h1>
-          <p className="mt-2 text-lg font-medium text-muted-foreground">{data.site.name}</p>
-
-          <div className="mt-8 flex w-full max-w-xl items-center gap-2 rounded-full border-2 border-brand/30 bg-background p-2 pl-5 shadow-lg shadow-brand/10">
-            <input
-              ref={linkRef}
-              readOnly
-              value={link}
-              onFocus={(e) => e.currentTarget.select()}
-              onClick={(e) => e.currentTarget.select()}
-              aria-label={link}
-              className="h-11 min-w-0 flex-1 bg-transparent text-base font-medium outline-none"
-            />
-            <button
-              onClick={() => copy(link)}
-              className="relative flex h-11 shrink-0 items-center gap-2 overflow-hidden rounded-full bg-linear-to-r from-brand to-brand-glow px-6 font-semibold text-white shadow-md transition hover:brightness-105"
-            >
-              {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
-              {copied ? d.ready.copied : d.ready.copy}
-            </button>
-          </div>
-
-          <div className="mt-4 flex flex-wrap justify-center gap-3">
-            <a
-              href={link}
-              target="_blank"
-              rel="noreferrer"
-              className="flex h-11 items-center gap-2 rounded-full border-2 border-brand-glow bg-background px-6 font-semibold text-brand transition hover:bg-brand-soft"
-            >
-              <ExternalLink className="size-4" /> {d.ready.open}
-            </a>
-            <button
-              onClick={() => setData(null)}
-              className="flex h-11 items-center gap-2 rounded-full px-5 font-medium text-muted-foreground transition hover:text-foreground"
-            >
-              <RotateCcw className="size-4" /> {d.ready.again}
-            </button>
-          </div>
-
-          {data.screenshot && (
-            <a
-              href={link}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-10 block w-full max-w-2xl overflow-hidden rounded-2xl border bg-card shadow-xl shadow-brand/10 transition hover:shadow-2xl"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={data.screenshot} alt={data.site.name} className="aspect-[16/10] w-full object-cover object-top" />
-            </a>
-          )}
-        </div>
-      </section>
-    );
-  }
+  // Fallback when the demo could not be stored (no short link): show it right here.
+  if (data) return <DemoStage data={data} lang={lang} d={d} />;
 
   return (
     <section className="relative overflow-hidden">

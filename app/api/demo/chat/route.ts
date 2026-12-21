@@ -11,6 +11,7 @@ export async function POST(request: Request) {
     name?: unknown;
     knowledge?: unknown;
     messages?: unknown;
+    kind?: unknown;
   } | null;
   const name = typeof body?.name === "string" ? body.name.slice(0, 80) : "";
   const knowledge = typeof body?.knowledge === "string" ? body.knowledge.slice(0, 20000) : "";
@@ -24,7 +25,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    return NextResponse.json({ text: await answer(name, knowledge, turns) });
+    return NextResponse.json({ text: await answer(name, knowledge, turns, body?.kind === "self" ? "self" : "demo") });
   } catch (e) {
     console.error("demo chat failed", e);
     return NextResponse.json({ error: "server" }, { status: 502 });
