@@ -1,7 +1,8 @@
-import { chromium, type Page } from "playwright-core";
+import { chromium, type Browser, type Page } from "playwright-core";
 import { assertPublicUrl } from "./safe-fetch";
 
-export type Fold = { image: string; brand: string | null; html: string; finalUrl: string };
+export type Fold = { image: string; mobile: string | null; brand: string | null; html: string; finalUrl: string };
+type Shot = { image: string; brand: string | null; html: string; finalUrl: string };
 
 const COOKIE_CSS = `
   [id*="cookie" i],[class*="cookie" i],[id*="consent" i],[class*="consent" i],[id*="gdpr" i],[class*="gdpr" i],
@@ -67,21 +68,20 @@ async function dismissBanners(page: Page) {
   await page.addStyleTag({ content: COOKIE_CSS }).catch(() => {});
 }
 
-/** Screenshot of the page above the fold plus its brand colour. Returns null when no browser is available. */
-export async function captureFold(url: URL, width: number, height: number): Promise<Fold | null> {
-  let browser;
+const MOBILE_UA =
+  "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1";
+
+async function shoot(browser: Browser, url: URL, mobile: boolean): Promise<Shot | null> {
+  const context = await browser.newContext({
+    viewport: mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 },
+    deviceScaleFactor: mobile ? 2 : 1,
+    isMobile: mobile,
+    hasTouch: mobile,
+    userAgent: mobile ? MOBILE_UA : undefined,
+    locale: "es-ES",
+    serviceWorkers: "block",
+  });
   try {
-    browser = await chromium.launch({ channel: "chrome", headless: true });
-  } catch {
-    return null;
-  }
-  try {
-    const context = await browser.newContext({
-      viewport: { width, height },
-      deviceScaleFactor: 1,
-      locale: "es-ES",
-      serviceWorkers: "block",
-    });
     const checked = new Map<string, Promise<boolean>>();
     await context.route("**/*", async (route) => {
       const target = new URL(route.request().url());
@@ -104,12 +104,36 @@ export async function captureFold(url: URL, width: number, height: number): Prom
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(300);
     const brand = await page.evaluate<string | null>(FIND_BRAND_COLOR).catch(() => null);
-    const buffer = await page.screenshot({ type: "jpeg", quality: 82 });
+    const buffer = await page.screenshot({ type: "jpeg", quality: mobile ? 78 : 82 });
     const html = (await page.content()).slice(0, 1_500_000);
     return { image: `data:image/jpeg;base64,${buffer.toString("base64")}`, brand, html, finalUrl: page.url() };
   } catch (e) {
-    console.error("fold capture failed", e);
+    console.error(`fold capture failed (${mobile ? "mobile" : "desktop"})`, e);
     return null;
+  } finally {
+    await context.close().catch(() => {});
+  }
+}
+
+/** Above-the-fold screenshots (desktop + phone) plus the brand colour. Returns null when no browser is available. */
+export async function captureFold(url: URL): Promise<Fold | null> {
+  let browser: Browser;
+  try {
+    browser = await chromium.launch({ channel: "chrome", headless: true });
+  } catch {
+    return null;
+  }
+  try {
+    const [desktop, mobile] = await Promise.all([shoot(browser, url, false), shoot(browser, url, true)]);
+    const main = desktop ?? mobile;
+    if (!main) return null;
+    return {
+      image: desktop?.image ?? main.image,
+      mobile: mobile?.image ?? null,
+      brand: desktop?.brand ?? mobile?.brand ?? null,
+      html: main.html,
+      finalUrl: main.finalUrl,
+    };
   } finally {
     await browser.close().catch(() => {});
   }

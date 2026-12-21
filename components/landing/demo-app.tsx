@@ -60,7 +60,7 @@ export function DemoApp({ t, lang }: { t: Dict; lang: Locale }) {
       const res = await fetch("/api/demo", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ url: value, viewport: { w: window.innerWidth, h: window.innerHeight } }),
+        body: JSON.stringify({ url: value }),
       });
       const json = (await res.json()) as DemoData & { error?: ErrorKey };
       if (!res.ok) {

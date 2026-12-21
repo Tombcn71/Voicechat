@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { head, put } from "@vercel/blob";
+import { get, put } from "@vercel/blob";
 import type { DemoData, StoredDemo } from "./types";
 
 // Short, readable ids (no look-alike characters). 6 chars = ~1 billion combinations.
@@ -23,8 +23,9 @@ export async function saveDemo(data: DemoData, lang: string): Promise<string> {
   const stored: StoredDemo = { ...data, id, lang, createdAt: new Date().toISOString() };
   const body = JSON.stringify(stored);
   if (blobEnabled()) {
+    // Private store: nothing is reachable by URL; demos are only served through our own /d/<id> page.
     await put(`demos/${id}.json`, body, {
-      access: "public",
+      access: "private",
       addRandomSuffix: false,
       contentType: "application/json",
     });
@@ -39,9 +40,9 @@ export async function loadDemo(id: string): Promise<StoredDemo | null> {
   if (!isValidId(id)) return null;
   try {
     if (blobEnabled()) {
-      const meta = await head(`demos/${id}.json`);
-      const res = await fetch(meta.url, { cache: "no-store" });
-      return res.ok ? ((await res.json()) as StoredDemo) : null;
+      const blob = await get(`demos/${id}.json`, { access: "private", useCache: false });
+      if (!blob || blob.statusCode !== 200) return null;
+      return JSON.parse(await new Response(blob.stream).text()) as StoredDemo;
     }
     return JSON.parse(await readFile(path.join(LOCAL_DIR, `${id}.json`), "utf8")) as StoredDemo;
   } catch {

@@ -16,6 +16,8 @@ function sanitize(raw: unknown): DemoData | null {
     typeof d.screenshot === "string" && d.screenshot.startsWith("data:image/jpeg;base64,") && d.screenshot.length < 1_200_000
       ? d.screenshot
       : null;
+  const jpeg = (v: unknown) =>
+    typeof v === "string" && v.startsWith("data:image/jpeg;base64,") && v.length < 1_600_000 ? v : null;
   const brand = typeof d.brand === "string" && /^#[0-9a-f]{6}$/i.test(d.brand) ? d.brand : null;
   const url = (v: unknown) => (typeof v === "string" && /^https?:\/\//.test(v) ? v.slice(0, 600) : undefined);
   return {
@@ -28,6 +30,7 @@ function sanitize(raw: unknown): DemoData | null {
       logo: url(d.site.logo),
     },
     screenshot,
+    screenshotMobile: jpeg(d.screenshotMobile),
     brand,
     knowledge,
     greeting,

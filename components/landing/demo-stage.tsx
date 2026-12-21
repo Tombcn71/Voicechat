@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { Sparkles } from "lucide-react";
 import type { Dict, Locale } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
 import type { DemoData } from "@/lib/demo/types";
 import { DemoChat } from "./demo-chat";
 
@@ -50,8 +51,20 @@ export function DemoStage({
       className="fixed inset-0 z-[60] overflow-hidden bg-white text-white"
     >
       {data.screenshot ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={data.screenshot} alt={site.name} className="absolute inset-0 size-full object-cover object-left-top" />
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={data.screenshotMobile ?? data.screenshot}
+            alt={site.name}
+            className="absolute inset-0 size-full object-cover object-top md:hidden"
+          />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={data.screenshot}
+            alt=""
+            className="absolute inset-0 hidden size-full object-cover object-left-top md:block"
+          />
+        </>
       ) : (
         <>
           {showHero ? (
@@ -89,7 +102,7 @@ export function DemoStage({
         </>
       )}
 
-      <div className="absolute bottom-4 left-4 z-[65] flex items-center gap-2 rounded-full bg-ink/85 py-1.5 pr-4 pl-1.5 text-xs text-white shadow-lg backdrop-blur">
+      <div className={cn("absolute bottom-4 left-1/2 z-[65] -translate-x-1/2 items-center gap-2 rounded-full bg-ink/85 py-1.5 pr-4 pl-1.5 text-xs text-white shadow-lg backdrop-blur", controls ? "flex" : "hidden sm:flex")}>
         {controls}
         <span className="hidden items-center gap-1.5 pl-1 text-white/70 sm:flex">
           <Sparkles className="size-3.5" /> {d.madeWith}

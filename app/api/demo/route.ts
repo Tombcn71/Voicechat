@@ -13,18 +13,13 @@ const fail = (error: "invalid" | "fetch" | "rate" | "server", status: number) =>
 export async function POST(request: Request) {
   if (!rateLimit(`setup:${clientIp(request)}`, 12)) return fail("rate", 429);
 
-  const body = (await request.json().catch(() => null)) as { url?: unknown; viewport?: { w?: unknown; h?: unknown } } | null;
+  const body = (await request.json().catch(() => null)) as { url?: unknown } | null;
   const url = typeof body?.url === "string" ? normalizeUrl(body.url) : null;
   if (!url) return fail("invalid", 400);
 
-  const clamp = (v: unknown, min: number, max: number, fallback: number) =>
-    typeof v === "number" && Number.isFinite(v) ? Math.min(max, Math.max(min, Math.round(v))) : fallback;
-  const width = clamp(body?.viewport?.w, 360, 1920, 1440);
-  const height = clamp(body?.viewport?.h, 500, 1200, 900);
-
   const [scraped, fold] = await Promise.all([
     scrapeSite(url).catch((e: unknown) => e as Error),
-    captureFold(url, width, height),
+    captureFold(url),
   ]);
   let site = scraped instanceof Error ? null : scraped;
 
@@ -54,6 +49,7 @@ export async function POST(request: Request) {
         logo: site.logo,
       },
       screenshot: fold?.image ?? null,
+      screenshotMobile: fold?.mobile ?? null,
       brand: fold?.brand ?? null,
       knowledge: site.knowledge,
       greeting: config.greeting,

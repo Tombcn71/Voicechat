@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Mic, SendHorizontal, Sparkles } from "lucide-react";
+import { AudioLines, Mic, SendHorizontal, Sparkles, X } from "lucide-react";
 import { getRecognition, type Recognition } from "@/lib/speech";
 import { speechLocales, type Dict, type Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -26,9 +26,10 @@ export function DemoChat({
   lang: Locale;
   labels: Dict["demo"]["chat"];
 }) {
+  const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [thinking, setThinking] = useState(false);
-  const [pending, setPending] = useState<string | null>(greeting);
+  const [pending, setPending] = useState<string | null>(null);
   const [chars, setChars] = useState(0);
   const [input, setInput] = useState("");
   const [listening, setListening] = useState(false);
@@ -56,12 +57,12 @@ export function DemoChat({
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ block: "end" });
-  }, [messages, thinking, chars]);
+  }, [messages, thinking, chars, open]);
 
   useEffect(() => () => recognition.current?.stop(), []);
 
-  async function ask(question: string) {
-    const convo = [...messages, { role: "user" as const, text: question }];
+  async function ask(question: string, base: Message[]) {
+    const convo = [...base, { role: "user" as const, text: question }];
     setMessages(convo);
     setThinking(true);
     let reply = labels.error;
@@ -84,11 +85,25 @@ export function DemoChat({
     setPending(reply);
   }
 
+  function openChat(question?: string) {
+    setOpen(true);
+    if (messages.length > 0 || pending !== null) return;
+    if (question) {
+      // Opened from a bubble: the greeting is already there, go straight to the answer.
+      const base: Message[] = [{ role: "assistant", text: greeting }];
+      setMessages(base);
+      void ask(question, base);
+    } else {
+      setChars(0);
+      setPending(greeting);
+    }
+  }
+
   function submit(text = input) {
     const q = text.trim();
     if (!q || thinking || pending !== null) return;
     setInput("");
-    void ask(q);
+    void ask(q, messages);
   }
 
   function toggleMic() {
@@ -120,9 +135,40 @@ export function DemoChat({
 
   const busy = thinking || pending !== null;
   const showChips = messages.length === 1 && !busy;
+  const fresh = messages.length === 0 && pending === null;
+
+  if (!open) {
+    return (
+      <div className="fixed bottom-4 left-4 z-[70] flex flex-col items-start gap-2.5 md:bottom-6 md:left-6">
+        {fresh &&
+          quickReplies.map((q, i) => (
+            <button
+              key={q}
+              onClick={() => openChat(q)}
+              className={cn(
+                "animate-in fade-in slide-in-from-bottom-3 max-w-[80vw] rounded-2xl bg-(--demo-soft) px-4 py-2.5 text-left text-[0.95rem] text-ink shadow-lg ring-1 ring-black/5 transition hover:brightness-95 duration-500 [animation-fill-mode:backwards]",
+                i === 0 && "[animation-delay:1200ms]",
+                i === 1 && "[animation-delay:1400ms]",
+                i === 2 && "[animation-delay:1600ms]",
+                i >= 3 && "[animation-delay:1800ms]",
+              )}
+            >
+              {q}
+            </button>
+          ))}
+        <button
+          onClick={() => openChat()}
+          aria-label={labels.open}
+          className="animate-in fade-in zoom-in-50 flex size-14 items-center justify-center rounded-full bg-(--demo-brand) text-(--demo-on) shadow-xl duration-500 [animation-delay:1000ms] [animation-fill-mode:backwards] hover:scale-105"
+        >
+          <AudioLines className="size-6" />
+        </button>
+      </div>
+    );
+  }
 
   return (
-    <div className="fixed inset-x-3 bottom-3 z-[70] flex h-[78dvh] max-h-[40rem] flex-col overflow-hidden rounded-3xl border bg-card text-card-foreground shadow-2xl shadow-black/30 md:inset-x-auto md:right-6 md:bottom-6 md:h-[36rem] md:w-[26rem]">
+    <div className="animate-in fade-in slide-in-from-bottom-4 fixed inset-x-3 bottom-3 z-[70] flex h-[78dvh] max-h-[40rem] flex-col overflow-hidden rounded-3xl border bg-card text-card-foreground shadow-2xl shadow-black/30 duration-300 md:inset-x-auto md:bottom-6 md:left-6 md:h-[36rem] md:w-[26rem]">
       <div className="relative flex items-center gap-4 overflow-hidden bg-linear-to-r from-(--demo-brand) to-(--demo-light) px-5 py-4 text-(--demo-on)">
         <span
           aria-hidden
@@ -131,12 +177,19 @@ export function DemoChat({
         <div className="relative flex size-11 shrink-0 items-center justify-center rounded-full bg-white text-(--demo-brand)">
           <Sparkles className="size-5" />
         </div>
-        <div className="relative min-w-0">
+        <div className="relative min-w-0 flex-1">
           <p className="truncate text-sm font-bold tracking-widest uppercase">
             {labels.titlePrefix} {name}
           </p>
           <p className="text-xs opacity-80">{labels.subtitle}</p>
         </div>
+        <button
+          onClick={() => setOpen(false)}
+          aria-label={labels.close}
+          className="relative rounded-full p-1.5 opacity-90 hover:bg-white/15"
+        >
+          <X className="size-5" />
+        </button>
       </div>
 
       <div className="flex flex-1 flex-col gap-3 overflow-y-auto px-5 py-5 text-[0.95rem]">

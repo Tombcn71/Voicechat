@@ -1,6 +1,7 @@
 export type DemoData = {
   site: { url: string; name: string; headline: string; subhead: string; heroImage?: string; logo?: string };
   screenshot: string | null;
+  screenshotMobile?: string | null;
   brand: string | null;
   knowledge: string;
   greeting: string;
