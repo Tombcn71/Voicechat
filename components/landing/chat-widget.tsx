@@ -33,6 +33,8 @@ function getRecognition(): RecognitionCtor | undefined {
 export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
   const w = t.widget;
   const [open, setOpen] = useState(false);
+  // First time the chat opens, the mic pulses softly (a few seconds) so people notice they can talk.
+  const [micHint, setMicHint] = useState<"idle" | "on" | "done">("idle");
   const [dismissed, setDismissed] = useState(false);
   const [mobileSuggest, setMobileSuggest] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -50,6 +52,12 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
   const bottomRef = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const recognition = useRef<Recognition | null>(null);
+
+  useEffect(() => {
+    if (micHint !== "on") return;
+    const id = setTimeout(() => setMicHint("done"), 9000);
+    return () => clearTimeout(id);
+  }, [micHint]);
 
   useEffect(() => {
     return () => {
@@ -96,6 +104,7 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
   function openChat(question?: string) {
     setOpen(true);
     setMobileSuggest(false);
+    setMicHint((h) => (h === "idle" ? "on" : h));
     if (messages.length > 0 || pending) {
       // Reopened: keep the conversation.
       if (question && !thinking && !pending) ask(question);
@@ -119,6 +128,7 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
   }
 
   function submit(text = input) {
+    setMicHint("done");
     const q = text.trim();
     if (!q || thinking || pending) return;
     setInput("");
@@ -126,6 +136,7 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
   }
 
   function toggleMic() {
+    setMicHint("done");
     if (listening) {
       recognition.current?.stop();
       return;
@@ -303,6 +314,9 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
                 className="relative flex size-11 shrink-0 items-center justify-center rounded-full border text-muted-foreground hover:text-foreground"
               >
                 {listening && <span className="absolute inset-0 animate-ring rounded-full bg-brand/30 motion-reduce:hidden" />}
+            {micHint === "on" && !listening && (
+              <span className="absolute inset-0 animate-ring rounded-full bg-brand/40 motion-reduce:hidden" />
+            )}
                 <Mic className={cn("relative size-5", listening && "text-brand")} />
               </button>
             )}

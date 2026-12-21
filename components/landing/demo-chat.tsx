@@ -28,6 +28,8 @@ export function DemoChat({
   labels: Dict["demo"]["chat"];
 }) {
   const [open, setOpen] = useState(false);
+  // First time the chat opens, the mic pulses softly (a few seconds) so people notice they can talk.
+  const [micHint, setMicHint] = useState<"idle" | "on" | "done">("idle");
   const [bubblesHidden, setBubblesHidden] = useState(false);
   const [mobileBubbles, setMobileBubbles] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -43,6 +45,12 @@ export function DemoChat({
     () => Boolean(getRecognition()),
     () => false,
   );
+
+  useEffect(() => {
+    if (micHint !== "on") return;
+    const id = setTimeout(() => setMicHint("done"), 9000);
+    return () => clearTimeout(id);
+  }, [micHint]);
 
   useEffect(() => {
     if (pending === null) return;
@@ -90,6 +98,7 @@ export function DemoChat({
 
   function openChat(question?: string) {
     setOpen(true);
+    setMicHint((h) => (h === "idle" ? "on" : h));
     if (messages.length > 0 || pending !== null) {
       // Reopened after closing: keep the conversation; a bubble click asks that question.
       if (question && !busy) void ask(question, messages);
@@ -120,6 +129,7 @@ export function DemoChat({
   }
 
   function submit(text = input) {
+    setMicHint("done");
     const q = text.trim();
     if (!q || thinking || pending !== null) return;
     setInput("");
@@ -127,6 +137,7 @@ export function DemoChat({
   }
 
   function toggleMic() {
+    setMicHint("done");
     if (listening) {
       recognition.current?.stop();
       return;
@@ -334,6 +345,9 @@ export function DemoChat({
             className="relative flex size-11 shrink-0 items-center justify-center rounded-full border text-muted-foreground hover:text-foreground"
           >
             {listening && <span className="absolute inset-0 animate-ring rounded-full bg-(--demo-brand)/30 motion-reduce:hidden" />}
+            {micHint === "on" && !listening && (
+              <span className="absolute inset-0 animate-ring rounded-full bg-(--demo-brand)/40 motion-reduce:hidden" />
+            )}
             <Mic className={cn("relative size-5", listening && "text-(--demo-brand)")} />
           </button>
         )}
