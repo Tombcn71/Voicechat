@@ -12,7 +12,7 @@ const fail = (error: "invalid" | "fetch" | "rate" | "server", status: number) =>
   NextResponse.json({ error }, { status });
 
 export async function POST(request: Request) {
-  if (!rateLimit(`setup:${clientIp(request)}`, 12)) return fail("rate", 429);
+  if (!rateLimit(`setup:${clientIp(request)}`, 60)) return fail("rate", 429);
 
   const body = (await request.json().catch(() => null)) as { url?: unknown; lang?: unknown } | null;
   const lang = typeof body?.lang === "string" ? body.lang.slice(0, 5) : "es";

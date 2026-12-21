@@ -100,22 +100,22 @@ export function DemoApp({ t, lang }: { t: Dict; lang: Locale }) {
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
-              disabled={loading}
+              readOnly={loading}
               aria-label={t.hero.tryPlaceholder}
-              className="h-12 min-w-0 flex-1 bg-transparent px-1 text-sm outline-none placeholder:text-muted-foreground disabled:opacity-60 sm:text-base"
+              className="h-12 min-w-0 flex-1 bg-transparent px-1 text-sm outline-none placeholder:text-muted-foreground sm:text-base"
             />
           </div>
           <button
             type="submit"
             disabled={loading}
-            className="relative flex h-12 w-full shrink-0 items-center justify-center gap-2 overflow-hidden rounded-full bg-linear-to-r from-brand to-brand-glow px-6 text-base font-semibold whitespace-nowrap text-white shadow-md transition hover:brightness-105 disabled:opacity-70 sm:w-auto"
+            className="relative flex h-12 w-full shrink-0 items-center justify-center gap-2 overflow-hidden rounded-full bg-linear-to-r from-brand to-brand-glow px-6 text-base font-semibold whitespace-nowrap text-white shadow-md transition hover:brightness-105 sm:w-auto sm:min-w-[13.5rem]"
           >
             <span
               aria-hidden
               className="pointer-events-none absolute inset-y-0 left-0 w-1/3 animate-shimmer bg-linear-to-r from-transparent via-white/45 to-transparent motion-reduce:hidden"
             />
             {loading ? <Loader2 className="relative size-5 animate-spin" /> : <Sparkles className="relative size-4" />}
-            <span className="relative">{loading ? d.steps[step] : t.hero.tryButton}</span>
+            <span className="relative">{t.hero.tryButton}</span>
           </button>
         </form>
 
@@ -124,7 +124,9 @@ export function DemoApp({ t, lang }: { t: Dict; lang: Locale }) {
             {d.errors[error]}
           </p>
         )}
-        <p className="mt-6 text-sm text-muted-foreground">{d.hint}</p>
+        <p aria-live="polite" className="mt-6 text-sm text-muted-foreground">
+          {loading ? d.steps[step] : d.hint}
+        </p>
       </div>
     </section>
   );
