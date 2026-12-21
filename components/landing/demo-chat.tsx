@@ -27,6 +27,7 @@ export function DemoChat({
   labels: Dict["demo"]["chat"];
 }) {
   const [open, setOpen] = useState(false);
+  const [bubblesHidden, setBubblesHidden] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [thinking, setThinking] = useState(false);
   const [pending, setPending] = useState<string | null>(null);
@@ -87,7 +88,11 @@ export function DemoChat({
 
   function openChat(question?: string) {
     setOpen(true);
-    if (messages.length > 0 || pending !== null) return;
+    if (messages.length > 0 || pending !== null) {
+      // Reopened after closing: keep the conversation; a bubble click asks that question.
+      if (question && !busy) void ask(question, messages);
+      return;
+    }
     if (question) {
       // Opened from a bubble: the greeting is already there, go straight to the answer.
       const base: Message[] = [{ role: "assistant", text: greeting }];
@@ -139,36 +144,54 @@ export function DemoChat({
 
   if (!open) {
     return (
-      <div className="fixed bottom-4 left-4 z-[70] flex flex-col items-start gap-2.5 md:bottom-6 md:left-6">
-        {fresh &&
-          quickReplies.map((q, i) => (
-            <button
-              key={q}
-              onClick={() => openChat(q)}
-              className={cn(
-                "animate-in fade-in slide-in-from-bottom-3 max-w-[80vw] rounded-2xl bg-(--demo-soft) px-4 py-2.5 text-left text-[0.95rem] text-ink shadow-lg ring-1 ring-black/5 transition hover:brightness-95 duration-500 [animation-fill-mode:backwards]",
-                i === 0 && "[animation-delay:1200ms]",
-                i === 1 && "[animation-delay:1400ms]",
-                i === 2 && "[animation-delay:1600ms]",
-                i >= 3 && "[animation-delay:1800ms]",
-              )}
-            >
-              {q}
-            </button>
-          ))}
-        <button
-          onClick={() => openChat()}
-          aria-label={labels.open}
-          className="animate-in fade-in zoom-in-50 flex size-14 items-center justify-center rounded-full bg-(--demo-brand) text-(--demo-on) shadow-xl duration-500 [animation-delay:1000ms] [animation-fill-mode:backwards] hover:scale-105"
+      <div className="fixed right-4 bottom-4 z-[70] flex flex-col items-end gap-3 md:right-6 md:bottom-6">
+        {!bubblesHidden && quickReplies.map((q, i) => (
+          <button
+            key={q}
+            onClick={() => openChat(q)}
+            className={cn(
+              "animate-in fade-in slide-in-from-bottom-3 max-w-[80vw] rounded-2xl bg-(--demo-soft) px-4 py-2.5 text-left text-[0.95rem] text-ink shadow-lg ring-1 ring-black/5 transition duration-500 [animation-fill-mode:backwards] hover:brightness-95",
+              fresh && i === 0 && "[animation-delay:1200ms]",
+              fresh && i === 1 && "[animation-delay:1400ms]",
+              fresh && i === 2 && "[animation-delay:1600ms]",
+              fresh && i >= 3 && "[animation-delay:1800ms]",
+            )}
+          >
+            {q}
+          </button>
+        ))}
+        {!bubblesHidden && (
+          <button
+            onClick={() => setBubblesHidden(true)}
+            aria-label={labels.close}
+            className={cn(
+              "animate-in fade-in flex size-9 items-center justify-center rounded-full bg-white text-ink shadow-lg ring-1 ring-black/10 transition duration-500 [animation-fill-mode:backwards] hover:bg-(--demo-soft)",
+              fresh && "[animation-delay:1900ms]",
+            )}
+          >
+            <X className="size-5" />
+          </button>
+        )}
+        <div
+          className={cn(
+            "animate-in fade-in zoom-in-50 duration-500 [animation-fill-mode:backwards]",
+            fresh && "[animation-delay:1000ms]",
+          )}
         >
-          <AudioLines className="size-6" />
-        </button>
+          <button
+            onClick={() => openChat()}
+            aria-label={labels.open}
+            className="flex size-16 animate-wiggle items-center justify-center rounded-3xl bg-(--demo-brand) text-(--demo-on) shadow-xl shadow-black/25 hover:animate-none motion-reduce:animate-none md:size-20"
+          >
+            <AudioLines className="size-8 md:size-10" />
+          </button>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 fixed inset-x-3 bottom-3 z-[70] flex h-[78dvh] max-h-[40rem] flex-col overflow-hidden rounded-3xl border bg-card text-card-foreground shadow-2xl shadow-black/30 duration-300 md:inset-x-auto md:bottom-6 md:left-6 md:h-[36rem] md:w-[26rem]">
+    <div className="animate-in fade-in slide-in-from-bottom-4 fixed inset-x-3 bottom-3 z-[70] flex h-[78dvh] max-h-[40rem] flex-col overflow-hidden rounded-3xl border bg-card text-card-foreground shadow-2xl shadow-black/30 duration-300 md:inset-x-auto md:right-6 md:bottom-6 md:h-[36rem] md:w-[26rem]">
       <div className="relative flex items-center gap-4 overflow-hidden bg-linear-to-r from-(--demo-brand) to-(--demo-light) px-5 py-4 text-(--demo-on)">
         <span
           aria-hidden
@@ -186,7 +209,7 @@ export function DemoChat({
         <button
           onClick={() => setOpen(false)}
           aria-label={labels.close}
-          className="relative rounded-full p-1.5 opacity-90 hover:bg-white/15"
+          className="relative flex size-9 shrink-0 items-center justify-center rounded-full bg-white/20 transition hover:bg-white/35"
         >
           <X className="size-5" />
         </button>
