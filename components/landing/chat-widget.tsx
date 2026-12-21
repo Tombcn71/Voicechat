@@ -166,7 +166,7 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
             <button
               key={item.question}
               onClick={() => openChat(item.question)}
-              className="animate-in fade-in slide-in-from-bottom-2 rounded-2xl bg-brand-soft px-5 py-3 text-left text-[0.95rem] text-ink shadow-sm transition-colors hover:bg-brand-glow/30"
+              className="animate-in fade-in slide-in-from-bottom-2 rounded-2xl bg-white px-5 py-3 text-left text-[0.95rem] text-ink shadow-sm ring-1 ring-black/5 transition-colors hover:bg-brand-glow/30"
             >
               {item.question}
             </button>
@@ -177,7 +177,7 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
               setMobileSuggest(false);
             }}
             aria-label={w.close}
-            className="flex size-8 items-center justify-center rounded-full bg-brand-soft text-ink/70 shadow-sm hover:text-ink"
+            className="flex size-8 items-center justify-center rounded-full bg-white text-ink/70 shadow-sm ring-1 ring-black/5 hover:text-ink"
           >
             <X className="size-4" />
           </button>
@@ -230,13 +230,13 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
             </button>
           </div>
 
-          <div className="flex flex-1 flex-col gap-3 overflow-y-auto px-5 py-5 text-[0.95rem]">
+          <div className="flex flex-1 flex-col gap-3 overflow-y-auto px-5 py-5 text-[0.95rem] bg-brand-soft/45">
             {messages.map((m, i) => (
               <div key={i} className={cn("flex flex-col gap-2", m.role === "user" && "items-end")}>
                 <div
                   className={cn(
                     "max-w-[88%] rounded-2xl px-4 py-2.5",
-                    m.role === "user" ? "rounded-br-sm bg-brand-soft" : "rounded-bl-sm bg-muted",
+                    m.role === "user" ? "rounded-br-sm bg-brand-soft" : "rounded-bl-sm bg-white shadow-sm ring-1 ring-black/5",
                   )}
                 >
                   {m.text}
@@ -249,14 +249,14 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
               </div>
             ))}
             {thinking && (
-              <div className="flex w-fit gap-1 rounded-2xl rounded-bl-sm bg-muted px-4 py-3.5">
+              <div className="flex w-fit gap-1 rounded-2xl rounded-bl-sm bg-white shadow-sm ring-1 ring-black/5 px-4 py-3.5">
                 <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground" />
                 <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground [animation-delay:150ms]" />
                 <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground [animation-delay:300ms]" />
               </div>
             )}
             {pending && (
-              <div className="max-w-[88%] rounded-2xl rounded-bl-sm bg-muted px-4 py-2.5">
+              <div className="max-w-[88%] rounded-2xl rounded-bl-sm bg-white shadow-sm ring-1 ring-black/5 px-4 py-2.5">
                 {pending.text.slice(0, chars)}
                 <span className="ml-0.5 inline-block h-4 w-0.5 translate-y-0.5 animate-blink bg-foreground" />
               </div>
@@ -267,7 +267,7 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
                   <button
                     key={item.question}
                     onClick={() => chooseChip(item)}
-                    className="animate-in fade-in slide-in-from-bottom-1 rounded-full bg-brand-soft px-3.5 py-1.5 text-sm text-ink transition hover:brightness-95"
+                    className="animate-in fade-in slide-in-from-bottom-1 rounded-full bg-white px-3.5 py-1.5 text-sm text-ink shadow-sm ring-1 ring-black/5 transition hover:bg-brand-soft"
                   >
                     {item.question}
                   </button>

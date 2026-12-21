@@ -163,7 +163,7 @@ export function DemoChat({
             key={q}
             onClick={() => openChat(q)}
             className={cn(
-              "animate-in fade-in slide-in-from-bottom-3 max-w-[80vw] rounded-2xl bg-(--demo-soft) px-4 py-2.5 text-left text-[0.95rem] text-ink shadow-lg ring-1 ring-black/5 transition duration-500 [animation-fill-mode:backwards] hover:brightness-95",
+              "animate-in fade-in slide-in-from-bottom-3 max-w-[80vw] rounded-2xl bg-white px-4 py-2.5 text-left text-[0.95rem] text-ink shadow-lg ring-1 ring-black/5 transition duration-500 [animation-fill-mode:backwards] hover:brightness-95",
               fresh && i === 0 && "[animation-delay:1200ms]",
               fresh && i === 1 && "[animation-delay:1400ms]",
               fresh && i === 2 && "[animation-delay:1600ms]",
@@ -228,27 +228,27 @@ export function DemoChat({
         </button>
       </div>
 
-      <div className="flex flex-1 flex-col gap-3 overflow-y-auto px-5 py-5 text-[0.95rem]">
+      <div className="flex flex-1 flex-col gap-3 overflow-y-auto px-5 py-5 text-[0.95rem] bg-(--demo-soft)/45">
         {messages.map((m, i) => (
           <div
             key={i}
             className={cn(
               "max-w-[88%] rounded-2xl px-4 py-2.5 whitespace-pre-line",
-              m.role === "user" ? "ml-auto rounded-br-sm bg-(--demo-soft)" : "rounded-bl-sm bg-muted",
+              m.role === "user" ? "ml-auto rounded-br-sm bg-(--demo-soft)" : "rounded-bl-sm bg-white shadow-sm ring-1 ring-black/5",
             )}
           >
             {m.text}
           </div>
         ))}
         {thinking && (
-          <div className="flex w-fit gap-1 rounded-2xl rounded-bl-sm bg-muted px-4 py-3.5">
+          <div className="flex w-fit gap-1 rounded-2xl rounded-bl-sm bg-white shadow-sm ring-1 ring-black/5 px-4 py-3.5">
             <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground" />
             <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground [animation-delay:150ms]" />
             <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground [animation-delay:300ms]" />
           </div>
         )}
         {pending !== null && (
-          <div className="max-w-[88%] rounded-2xl rounded-bl-sm bg-muted px-4 py-2.5 whitespace-pre-line">
+          <div className="max-w-[88%] rounded-2xl rounded-bl-sm bg-white shadow-sm ring-1 ring-black/5 px-4 py-2.5 whitespace-pre-line">
             {pending.slice(0, chars)}
             <span className="ml-0.5 inline-block h-4 w-0.5 translate-y-0.5 animate-blink bg-foreground" />
           </div>
@@ -259,7 +259,7 @@ export function DemoChat({
               <button
                 key={q}
                 onClick={() => chooseChip(q)}
-                className="animate-in fade-in slide-in-from-bottom-1 rounded-full bg-(--demo-soft) px-3.5 py-1.5 text-sm text-ink transition hover:brightness-95"
+                className="animate-in fade-in slide-in-from-bottom-1 rounded-full bg-white px-3.5 py-1.5 text-sm text-ink shadow-sm ring-1 ring-black/5 transition hover:bg-(--demo-soft)"
               >
                 {q}
               </button>
