@@ -16,7 +16,7 @@ export function VoiceBars({ className }: { className?: string }) {
       {bars.map((b) => (
         <span
           key={b}
-          className={cn("h-full w-[3px] origin-center animate-wave rounded-full bg-current motion-reduce:animate-none", b)}
+          className={cn("h-full w-[3px] origin-center animate-wave-soft rounded-full bg-current motion-reduce:animate-none", b)}
         />
       ))}
     </span>

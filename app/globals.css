@@ -53,6 +53,7 @@
   --color-brand-glow: var(--brand-glow);
   --color-ink: var(--ink);
   --animate-wave: wave 1.2s ease-in-out infinite;
+  --animate-wave-soft: wave-soft 1.4s ease-in-out infinite;
   --animate-float: float 6s ease-in-out infinite;
   --animate-ring: ring 2s ease-out infinite;
   --animate-blink: blink 1.1s steps(2) infinite;
@@ -62,6 +63,10 @@
   @keyframes wave {
     0%, 100% { transform: scaleY(0.25); }
     50% { transform: scaleY(1); }
+  }
+  @keyframes wave-soft {
+    0%, 100% { transform: scaleY(0.3); }
+    50% { transform: scaleY(0.72); }
   }
   @keyframes float {
     0%, 100% { transform: translateY(0); }
