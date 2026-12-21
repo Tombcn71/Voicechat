@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { AudioLines, CheckCircle2, Mic, SendHorizontal, Sparkles, X } from "lucide-react";
+import { CheckCircle2, Mic, SendHorizontal, Sparkles, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { speechLocales, type Dict, type Locale } from "@/lib/i18n";
+import { VoiceBars } from "./voice-bars";
 import { Waveform } from "./waveform";
 
 type Item = Dict["widget"]["items"][number];
@@ -189,9 +190,9 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
           <button
             onClick={() => openChat()}
             aria-label={w.open}
-            className="fixed bottom-5 left-5 z-40 hidden size-20 animate-wiggle items-center justify-center rounded-3xl bg-brand-glow text-white shadow-xl shadow-brand/30 hover:animate-none motion-reduce:animate-none md:flex"
+            className="fixed bottom-5 left-5 z-40 hidden size-20 items-center justify-center rounded-3xl bg-brand-glow text-white shadow-xl shadow-brand/30 transition hover:scale-105 md:flex"
           >
-            <AudioLines className="size-10" />
+            <VoiceBars className="h-9" />
           </button>
           <button
             onClick={() => setMobileSuggest((v) => !v)}
@@ -199,9 +200,9 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
           >
             <span
               aria-hidden
-              className="pointer-events-none absolute inset-y-0 left-0 w-1/3 animate-shimmer-slow bg-linear-to-r from-transparent via-white/35 to-transparent motion-reduce:hidden"
+              className="pointer-events-none absolute inset-y-0 left-0 w-1/3 animate-shimmer bg-linear-to-r from-transparent via-white/50 to-transparent motion-reduce:hidden"
             />
-            <AudioLines className="relative size-5 animate-wiggle motion-reduce:animate-none" />
+            <VoiceBars className="relative h-5" />
             <span className="relative">{w.pill}</span>
           </button>
         </>

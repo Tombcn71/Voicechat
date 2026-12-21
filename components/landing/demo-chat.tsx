@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { AudioLines, Mic, SendHorizontal, Sparkles, X } from "lucide-react";
+import { Mic, SendHorizontal, Sparkles, X } from "lucide-react";
 import { getRecognition, type Recognition } from "@/lib/speech";
 import { speechLocales, type Dict, type Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { VoiceBars } from "./voice-bars";
 import { Waveform } from "./waveform";
 
 type Message = { role: "user" | "assistant"; text: string };
@@ -196,9 +197,9 @@ export function DemoChat({
           <button
             onClick={() => openChat()}
             aria-label={labels.open}
-            className="flex size-16 animate-wiggle items-center justify-center rounded-3xl bg-(--demo-brand) text-(--demo-on) shadow-xl shadow-black/25 hover:animate-none motion-reduce:animate-none md:size-20"
+            className="flex size-16 items-center justify-center rounded-3xl bg-(--demo-brand) text-(--demo-on) shadow-xl shadow-black/25 transition hover:scale-105 md:size-20"
           >
-            <AudioLines className="size-8 md:size-10" />
+            <VoiceBars className="h-7 md:h-9" />
           </button>
         </div>
       </div>
@@ -234,7 +235,7 @@ export function DemoChat({
               aria-hidden
               className="pointer-events-none absolute inset-y-0 left-0 w-1/3 animate-shimmer bg-linear-to-r from-transparent via-white/50 to-transparent motion-reduce:hidden"
             />
-            {mobileBubbles ? <X className="relative size-5" /> : <AudioLines className="relative size-5 animate-wiggle motion-reduce:animate-none" />}
+            {mobileBubbles ? <X className="relative size-5" /> : <VoiceBars className="relative h-5" />}
             <span className="relative">{labels.pill}</span>
           </button>
         </div>
