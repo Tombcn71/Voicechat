@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { clientIp, rateLimit } from "@/lib/demo/rate-limit";
-import { saveDemo } from "@/lib/demo/store";
+import { publishDemo } from "@/lib/demo/publish";
 import type { DemoData } from "@/lib/demo/types";
 
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : "");
@@ -50,29 +50,7 @@ export async function POST(request: Request) {
   if (!data) return NextResponse.json({ error: "invalid" }, { status: 400 });
   const lang = typeof body?.lang === "string" ? body.lang.slice(0, 5) : "es";
 
-  // Local machine -> live site: forward so the link works for the prospect.
-  const remote = process.env.DEMO_REMOTE_URL;
-  if (remote && token) {
-    try {
-      const res = await fetch(`${remote.replace(/\/$/, "")}/api/demo/share`, {
-        method: "POST",
-        headers: { "content-type": "application/json", "x-publish-token": token },
-        body: JSON.stringify({ data, lang }),
-      });
-      if (res.ok) return NextResponse.json(await res.json());
-      console.error("demo publish to remote failed", res.status);
-    } catch (e) {
-      console.error("demo publish to remote failed", e);
-    }
-    return NextResponse.json({ error: "server" }, { status: 502 });
-  }
-
-  try {
-    const id = await saveDemo(data, lang);
-    const base = process.env.DEMO_PUBLIC_URL?.replace(/\/$/, "") ?? new URL(request.url).origin;
-    return NextResponse.json({ id, url: `${base}/d/${id}` });
-  } catch (e) {
-    console.error("demo save failed", e);
-    return NextResponse.json({ error: "server" }, { status: 502 });
-  }
+  const shared = await publishDemo(data, lang, new URL(request.url).origin);
+  if (!shared) return NextResponse.json({ error: "server" }, { status: 502 });
+  return NextResponse.json(shared);
 }

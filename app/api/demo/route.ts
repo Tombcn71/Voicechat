@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { buildConfig } from "@/lib/demo/claude";
 import { clientIp, rateLimit } from "@/lib/demo/rate-limit";
+import { publishDemo } from "@/lib/demo/publish";
 import { FetchError, normalizeUrl } from "@/lib/demo/safe-fetch";
 import { scrapeSite } from "@/lib/demo/scrape";
 import { captureFold } from "@/lib/demo/screenshot";
@@ -13,7 +14,8 @@ const fail = (error: "invalid" | "fetch" | "rate" | "server", status: number) =>
 export async function POST(request: Request) {
   if (!rateLimit(`setup:${clientIp(request)}`, 12)) return fail("rate", 429);
 
-  const body = (await request.json().catch(() => null)) as { url?: unknown } | null;
+  const body = (await request.json().catch(() => null)) as { url?: unknown; lang?: unknown } | null;
+  const lang = typeof body?.lang === "string" ? body.lang.slice(0, 5) : "es";
   const url = typeof body?.url === "string" ? normalizeUrl(body.url) : null;
   if (!url) return fail("invalid", 400);
 
@@ -39,7 +41,7 @@ export async function POST(request: Request) {
 
   try {
     const config = await buildConfig(site);
-    return NextResponse.json({
+    const data = {
       site: {
         url: site.url,
         name: config.name,
@@ -54,7 +56,10 @@ export async function POST(request: Request) {
       knowledge: site.knowledge,
       greeting: config.greeting,
       quickReplies: config.quickReplies,
-    });
+    };
+    // The short link is created right away, so it can be shown (and copied) on the demo page.
+    const shared = await publishDemo(data, lang, new URL(request.url).origin);
+    return NextResponse.json({ ...data, id: shared?.id, shareUrl: shared?.url });
   } catch (e) {
     console.error("demo config failed", e);
     return fail("server", 502);

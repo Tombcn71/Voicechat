@@ -9,3 +9,5 @@ export type DemoData = {
 };
 
 export type StoredDemo = DemoData & { id: string; lang: string; createdAt: string };
+
+export type DemoResponse = DemoData & { id?: string; shareUrl?: string };

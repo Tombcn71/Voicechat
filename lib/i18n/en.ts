@@ -190,11 +190,13 @@ export const en: Dict = {
       rate: "Too many demos in a row. Wait a moment and try again.",
       server: "Something went wrong preparing the demo. Please try again.",
     },
-    copyLink: "Copy link",
-    copied: "Link copied",
-    shareError: "Could not create",
-    newDemo: "New demo",
-    madeWith: "Demo made with Voicechat",
+    ready: {
+      title: "Your demo is ready",
+      copy: "Copy",
+      copied: "Copied",
+      open: "View demo",
+      again: "New demo",
+    },
     chat: {
       titlePrefix: "Assistant of",
       subtitle: "Demo · Ask me anything",

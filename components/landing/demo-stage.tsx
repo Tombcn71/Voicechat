@@ -1,9 +1,7 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { Sparkles } from "lucide-react";
+import { useState } from "react";
 import type { Dict, Locale } from "@/lib/i18n";
-import { cn } from "@/lib/utils";
 import type { DemoData } from "@/lib/demo/types";
 import { DemoChat } from "./demo-chat";
 
@@ -32,12 +30,10 @@ export function DemoStage({
   data,
   lang,
   d,
-  controls,
 }: {
   data: DemoData;
   lang: Locale;
   d: Dict["demo"];
-  controls?: ReactNode;
 }) {
   const [heroOk, setHeroOk] = useState(true);
   const [logoOk, setLogoOk] = useState(true);
@@ -101,13 +97,6 @@ export function DemoStage({
           </section>
         </>
       )}
-
-      <div className={cn("absolute bottom-4 left-1/2 z-[65] -translate-x-1/2 items-center gap-2 rounded-full bg-ink/85 py-1.5 pr-4 pl-1.5 text-xs text-white shadow-lg backdrop-blur", controls ? "flex" : "hidden sm:flex")}>
-        {controls}
-        <span className="hidden items-center gap-1.5 pl-1 text-white/70 sm:flex">
-          <Sparkles className="size-3.5" /> {d.madeWith}
-        </span>
-      </div>
 
       <DemoChat
         key={site.url}
