@@ -104,6 +104,19 @@ export function DemoChat({
     }
   }
 
+  function chooseChip(q: string) {
+    if (messages.length === 0 && pending !== null) {
+      // The greeting is still being typed: show it in full and go straight to the question.
+      const base: Message[] = [{ role: "assistant", text: greeting }];
+      setPending(null);
+      setChars(0);
+      setMessages(base);
+      void ask(q, base);
+      return;
+    }
+    submit(q);
+  }
+
   function submit(text = input) {
     const q = text.trim();
     if (!q || thinking || pending !== null) return;
@@ -139,7 +152,7 @@ export function DemoChat({
   }
 
   const busy = thinking || pending !== null;
-  const showChips = messages.length === 1 && !busy;
+  const showChips = !messages.some((m) => m.role === "user") && !thinking;
   const fresh = messages.length === 0 && pending === null;
 
   if (!open) {
@@ -245,7 +258,7 @@ export function DemoChat({
             {quickReplies.map((q) => (
               <button
                 key={q}
-                onClick={() => submit(q)}
+                onClick={() => chooseChip(q)}
                 className="animate-in fade-in slide-in-from-bottom-1 rounded-full bg-(--demo-soft) px-3.5 py-1.5 text-sm text-ink transition hover:brightness-95"
               >
                 {q}

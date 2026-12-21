@@ -1,4 +1,4 @@
-import { chromium, type Browser, type Page } from "playwright-core";
+import type { Browser, Page } from "playwright-core";
 import { assertPublicUrl } from "./safe-fetch";
 
 export type Fold = { image: string; mobile: string | null; brand: string | null; html: string; finalUrl: string };
@@ -119,6 +119,9 @@ async function shoot(browser: Browser, url: URL, mobile: boolean): Promise<Shot 
 export async function captureFold(url: URL): Promise<Fold | null> {
   let browser: Browser;
   try {
+    // Loaded on demand: on serverless hosts (no Chrome, and playwright can't even load) this fails and the
+    // demo simply falls back to the version without a screenshot instead of crashing the whole request.
+    const { chromium } = await import("playwright-core");
     browser = await chromium.launch({ channel: "chrome", headless: true });
   } catch {
     return null;

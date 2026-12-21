@@ -30,7 +30,7 @@ export const en: Dict = {
     title: "The smart AI assistant",
     subtitle: "of Voicechat · Ask me anything",
     greeting:
-      "Hi! I'm the smart AI assistant of Voicechat. I can explain how it works, answer your questions or book a demo for you. Type a message, or tap the mic and just talk to me.",
+      "Hi! I'm the Voicechat assistant. How can I help?",
     pill: "Need help?",
     placeholder: "Type or tap the mic…",
     listening: "Listening…",
@@ -228,7 +228,7 @@ export const en: Dict = {
       title: "The smart AI assistant",
       subtitle: "of your gestoría · Ask me anything",
       greeting:
-        "Hi! I'm the gestoría's AI assistant. I answer your questions about paperwork and taxes, book appointments and prepare quotes. Type a message, or tap the mic and just talk to me.",
+        "Hi! I'm the gestoría's assistant. How can I help?",
       quickReplies: ["Freelancer registration", "Book an appointment", "VAT documents", "Request a quote"],
       placeholder: "Type or tap the mic…",
       conversations: [

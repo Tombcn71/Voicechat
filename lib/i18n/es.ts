@@ -28,7 +28,7 @@ export const es = {
     title: "El asistente de IA inteligente",
     subtitle: "de Voicechat · Pregúntame lo que quieras",
     greeting:
-      "¡Hola! Soy el asistente de IA inteligente de Voicechat. Te explico cómo funciona, respondo tus preguntas o te reservo una demo. Escribe un mensaje, o pulsa el micrófono y háblame.",
+      "¡Hola! Soy el asistente de Voicechat. ¿En qué te ayudo?",
     pill: "¿Necesitas ayuda?",
     placeholder: "Escribe o pulsa el micrófono…",
     listening: "Te escucho…",
@@ -226,7 +226,7 @@ export const es = {
       title: "El asistente de IA inteligente",
       subtitle: "de tu gestoría · Pregúntame lo que quieras",
       greeting:
-        "¡Hola! Soy el asistente de IA de la gestoría. Resuelvo tus dudas sobre trámites e impuestos, reservo citas y preparo presupuestos. Escribe un mensaje, o pulsa el micrófono y háblame.",
+        "¡Hola! Soy el asistente de la gestoría. ¿En qué puedo ayudarte?",
       quickReplies: ["Alta de autónomo", "Pedir una cita", "Documentos del IVA", "Pedir presupuesto"],
       placeholder: "Escribe o pulsa el micrófono…",
       conversations: [

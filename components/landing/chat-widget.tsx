@@ -38,6 +38,7 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
   const [thinking, setThinking] = useState(false);
   const [pending, setPending] = useState<{ text: string; result?: string } | null>(null);
   const [chars, setChars] = useState(0);
+  const [queued, setQueued] = useState<string | null>(null);
   const [input, setInput] = useState("");
   const [listening, setListening] = useState(false);
   const canListen = useSyncExternalStore(
@@ -66,8 +67,14 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
       setMessages((m) => [...m, { role: "assistant", text: pending.text, result: pending.result }]);
       setPending(null);
       setChars(0);
+      // A bubble was clicked while the greeting was still being typed: ask it right after.
+      if (queued) {
+        setQueued(null);
+        ask(queued);
+      }
     }, 150);
     return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pending, chars]);
 
   useEffect(() => {
@@ -86,10 +93,28 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
   }
 
   function openChat(question?: string) {
-    setMessages((m) => (m.length ? m : [{ role: "assistant", text: w.greeting }]));
     setOpen(true);
     setMobileSuggest(false);
-    if (question) ask(question);
+    if (messages.length > 0 || pending) {
+      // Reopened: keep the conversation.
+      if (question && !thinking && !pending) ask(question);
+      return;
+    }
+    // First open: the greeting is typed out; a clicked bubble is asked right after it.
+    setChars(0);
+    setPending({ text: w.greeting });
+    if (question) setQueued(question);
+  }
+
+  function chooseChip(item: Item) {
+    if (messages.length === 0 && pending) {
+      // Greeting still typing: show it in full and go straight to the question.
+      setPending(null);
+      setChars(0);
+      setQueued(null);
+      setMessages([{ role: "assistant", text: w.greeting }]);
+    }
+    ask(item.question);
   }
 
   function submit(text = input) {
@@ -234,6 +259,19 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
               <div className="max-w-[88%] rounded-2xl rounded-bl-sm bg-muted px-4 py-2.5">
                 {pending.text.slice(0, chars)}
                 <span className="ml-0.5 inline-block h-4 w-0.5 translate-y-0.5 animate-blink bg-foreground" />
+              </div>
+            )}
+            {!messages.some((m) => m.role === "user") && !thinking && (
+              <div className="flex flex-wrap gap-2">
+                {w.items.map((item: Item) => (
+                  <button
+                    key={item.question}
+                    onClick={() => chooseChip(item)}
+                    className="animate-in fade-in slide-in-from-bottom-1 rounded-full bg-brand-soft px-3.5 py-1.5 text-sm text-ink transition hover:brightness-95"
+                  >
+                    {item.question}
+                  </button>
+                ))}
               </div>
             )}
             <div ref={bottomRef} />
