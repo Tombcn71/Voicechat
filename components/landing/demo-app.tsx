@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Loader2, Sparkles } from "lucide-react";
+import { Globe, Loader2, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import type { Dict, Locale } from "@/lib/i18n";
 import type { DemoResponse } from "@/lib/demo/types";
@@ -86,30 +86,36 @@ export function DemoApp({ t, lang }: { t: Dict; lang: Locale }) {
         <h1 className="text-4xl font-bold tracking-tight text-balance sm:text-6xl">{d.title}</h1>
         <p className="mt-6 max-w-xl text-lg text-pretty text-muted-foreground">{d.subtitle}</p>
 
-        <form onSubmit={create} className="mt-10 flex w-full max-w-xl flex-col gap-3 sm:flex-row">
-          <input
-            value={url}
-            onChange={(e) => setUrl(e.target.value)}
-            placeholder={d.placeholder}
-            inputMode="url"
-            autoCapitalize="none"
-            autoCorrect="off"
-            spellCheck={false}
-            disabled={loading}
-            aria-label={d.placeholder}
-            className="h-14 min-w-0 flex-1 rounded-full border-2 bg-background px-6 text-base outline-none focus:border-brand disabled:opacity-60"
-          />
+        <form
+          onSubmit={create}
+          className="mt-10 flex w-full max-w-2xl flex-col gap-2 rounded-3xl border-2 border-brand/30 bg-background p-3 shadow-lg shadow-brand/10 ring-4 ring-brand-soft/60 transition focus-within:border-brand focus-within:ring-brand-soft sm:flex-row sm:items-center sm:rounded-full sm:p-2 sm:pl-5"
+        >
+          <div className="flex min-w-0 flex-1 items-center gap-2 px-2 sm:px-0">
+            <Globe className="size-5 shrink-0 text-brand" />
+            <input
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+              placeholder={t.hero.tryPlaceholder}
+              inputMode="url"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              disabled={loading}
+              aria-label={t.hero.tryPlaceholder}
+              className="h-12 min-w-0 flex-1 bg-transparent px-1 text-sm outline-none placeholder:text-muted-foreground disabled:opacity-60 sm:text-base"
+            />
+          </div>
           <button
             type="submit"
-            disabled={loading || !url.trim()}
-            className="relative flex h-14 items-center justify-center gap-2 overflow-hidden rounded-full bg-linear-to-r from-brand to-brand-glow px-8 text-base font-semibold text-white shadow-md transition hover:scale-[1.02] disabled:opacity-60 disabled:hover:scale-100"
+            disabled={loading}
+            className="relative flex h-12 w-full shrink-0 items-center justify-center gap-2 overflow-hidden rounded-full bg-linear-to-r from-brand to-brand-glow px-6 text-base font-semibold whitespace-nowrap text-white shadow-md transition hover:brightness-105 disabled:opacity-70 sm:w-auto"
           >
             <span
               aria-hidden
               className="pointer-events-none absolute inset-y-0 left-0 w-1/3 animate-shimmer bg-linear-to-r from-transparent via-white/45 to-transparent motion-reduce:hidden"
             />
-            {loading ? <Loader2 className="relative size-5 animate-spin" /> : <Sparkles className="relative size-5" />}
-            <span className="relative">{loading ? d.steps[step] : d.button}</span>
+            {loading ? <Loader2 className="relative size-5 animate-spin" /> : <Sparkles className="relative size-4" />}
+            <span className="relative">{loading ? d.steps[step] : t.hero.tryButton}</span>
           </button>
         </form>
 
