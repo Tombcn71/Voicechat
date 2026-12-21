@@ -158,7 +158,7 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
       {showSuggestions && (
         <div
           className={cn(
-            "fixed bottom-20 left-4 z-40 flex-col items-start gap-2.5 md:bottom-32 md:left-5",
+            "fixed bottom-20 left-1/2 z-40 -translate-x-1/2 flex-col items-center gap-2.5 md:bottom-32 md:left-5 md:translate-x-0 md:items-start",
             mobileSuggest ? "flex" : "hidden md:flex",
           )}
         >
@@ -166,7 +166,7 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
             <button
               key={item.question}
               onClick={() => openChat(item.question)}
-              className="animate-in fade-in slide-in-from-bottom-2 rounded-2xl bg-white px-5 py-3 text-left text-[0.95rem] text-ink shadow-sm ring-1 ring-black/5 transition-colors hover:bg-brand-glow/30"
+              className="animate-in fade-in slide-in-from-bottom-2 w-[min(20rem,calc(100vw-2rem))] rounded-2xl bg-white px-5 py-3 text-left md:w-72 text-[0.95rem] text-ink shadow-sm ring-1 ring-black/5 transition-colors hover:bg-brand-glow/30"
             >
               {item.question}
             </button>

@@ -28,6 +28,7 @@ export function DemoChat({
 }) {
   const [open, setOpen] = useState(false);
   const [bubblesHidden, setBubblesHidden] = useState(false);
+  const [mobileBubbles, setMobileBubbles] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [thinking, setThinking] = useState(false);
   const [pending, setPending] = useState<string | null>(null);
@@ -157,13 +158,14 @@ export function DemoChat({
 
   if (!open) {
     return (
-      <div className="fixed right-4 bottom-4 z-[70] flex flex-col items-end gap-3 md:right-6 md:bottom-6">
+      <>
+      <div className="fixed right-6 bottom-6 z-[70] hidden flex-col items-end gap-3 md:flex">
         {!bubblesHidden && quickReplies.map((q, i) => (
           <button
             key={q}
             onClick={() => openChat(q)}
             className={cn(
-              "animate-in fade-in slide-in-from-bottom-3 max-w-[80vw] rounded-2xl bg-white px-4 py-2.5 text-left text-[0.95rem] text-ink shadow-lg ring-1 ring-black/5 transition duration-500 [animation-fill-mode:backwards] hover:brightness-95",
+              "animate-in fade-in slide-in-from-bottom-3 w-72 max-w-[80vw] rounded-2xl bg-white px-4 py-2.5 text-left text-[0.95rem] text-ink shadow-lg ring-1 ring-black/5 transition duration-500 [animation-fill-mode:backwards] hover:brightness-95",
               fresh && i === 0 && "[animation-delay:1200ms]",
               fresh && i === 1 && "[animation-delay:1400ms]",
               fresh && i === 2 && "[animation-delay:1600ms]",
@@ -200,6 +202,43 @@ export function DemoChat({
           </button>
         </div>
       </div>
+
+        {/* Phone: a small pill at the bottom centre; a tap brings out the bubbles, aligned in one column. */}
+        <div className="fixed bottom-4 left-1/2 z-[70] flex -translate-x-1/2 flex-col items-center gap-2.5 md:hidden">
+          {mobileBubbles &&
+            quickReplies.map((q, i) => (
+              <button
+                key={q}
+                onClick={() => {
+                  setMobileBubbles(false);
+                  openChat(q);
+                }}
+                className={cn(
+                  "animate-in fade-in slide-in-from-bottom-8 w-[min(20rem,calc(100vw-2rem))] rounded-2xl bg-white px-4 py-3 text-left text-[0.95rem] text-ink shadow-lg ring-1 ring-black/5 duration-300 [animation-fill-mode:backwards] active:brightness-95",
+                  // the bubble closest to the pill rises first, the others follow straight up
+                  quickReplies.length - 1 - i === 0 && "[animation-delay:0ms]",
+                  quickReplies.length - 1 - i === 1 && "[animation-delay:70ms]",
+                  quickReplies.length - 1 - i === 2 && "[animation-delay:140ms]",
+                  quickReplies.length - 1 - i >= 3 && "[animation-delay:210ms]",
+                )}
+              >
+                {q}
+              </button>
+            ))}
+          <button
+            onClick={() => (fresh ? setMobileBubbles((v) => !v) : openChat())}
+            aria-label={labels.open}
+            className="animate-in fade-in zoom-in-75 relative flex items-center gap-2.5 overflow-hidden rounded-full bg-(--demo-brand) px-5 py-3.5 font-semibold whitespace-nowrap text-(--demo-on) shadow-xl shadow-black/25 duration-500 [animation-delay:1000ms] [animation-fill-mode:backwards]"
+          >
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-y-0 left-0 w-1/3 animate-shimmer bg-linear-to-r from-transparent via-white/50 to-transparent motion-reduce:hidden"
+            />
+            {mobileBubbles ? <X className="relative size-5" /> : <AudioLines className="relative size-5 animate-wiggle motion-reduce:animate-none" />}
+            <span className="relative">{labels.pill}</span>
+          </button>
+        </div>
+      </>
     );
   }
 

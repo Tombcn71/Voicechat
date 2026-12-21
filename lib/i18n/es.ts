@@ -196,6 +196,7 @@ export const es = {
       again: "Nueva demo",
     },
     chat: {
+      pill: "¿Necesitas ayuda?",
       titlePrefix: "Asistente de",
       subtitle: "Demo · Pregúntame lo que quieras",
       placeholder: "Escribe o pulsa el micrófono…",
