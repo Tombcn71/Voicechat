@@ -1,0 +1,98 @@
+// Price list parsing and price calculation. The total is always computed here, in code, never by the model.
+
+export type PriceItem = { name: string; cents: number };
+export type PriceList = { items: PriceItem[]; travelFeeCents: number | null };
+
+const toCents = (raw: string) => Math.round(parseFloat(raw.replace(",", ".")) * 100);
+
+/** Reads lines like "Wasmachine: € 50" (as produced by the scraper) and a "Voorrijkosten: €45" line. */
+export function parsePriceList(knowledge: string): PriceList {
+  const items: PriceItem[] = [];
+  const seen = new Set<string>();
+  let travelFeeCents: number | null = null;
+  for (const raw of knowledge.split("\n")) {
+    const line = raw.trim();
+    if (/voorrijkosten|call-out|desplazamiento/i.test(line) && travelFeeCents === null) {
+      const m = line.match(/€\s?(\d+(?:[.,]\d{1,2})?)/);
+      if (m) travelFeeCents = toCents(m[1]);
+      continue;
+    }
+    const m = line.match(/^(.{2,70}?)\s*:\s*€\s?(\d+(?:[.,]\d{1,2})?)\s*$/);
+    if (!m) continue;
+    const name = m[1].trim();
+    if (/voorrijkosten/i.test(name) || seen.has(name.toLowerCase())) continue;
+    seen.add(name.toLowerCase());
+    items.push({ name, cents: toCents(m[2]) });
+  }
+  return { items, travelFeeCents };
+}
+
+const norm = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9 ]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+// Numbers count ("2-persoons" is not "1-persoons"); one-letter words do not.
+const tokens = (s: string) => norm(s).split(" ").filter((t) => t.length > 1 || /\d/.test(t));
+
+// Two words match when equal, or one starts with the other ("bank" ~ "bankstel").
+const sameWord = (a: string, b: string) => a === b || (a.length >= 4 && b.length >= 4 && (a.startsWith(b) || b.startsWith(a)));
+
+function similarity(a: string, b: string): number {
+  if (norm(a) === norm(b)) return 2; // the exact name always wins
+  const ta = tokens(a);
+  const tb = tokens(b);
+  if (ta.length === 0 || tb.length === 0) return 0;
+  // Equal words count fully; a word-stem match ("bank" ~ "bankstel") counts less.
+  const exact = ta.filter((x) => tb.includes(x)).length;
+  const soft = ta.filter((x) => !tb.includes(x) && tb.some((y) => sameWord(x, y))).length;
+  return (exact + 0.6 * soft) / (ta.length + tb.length - exact - soft);
+}
+
+export type QuoteLine = { requested: string; matched: string; quantity: number; unitCents: number; lineCents: number };
+export type QuoteResult = {
+  lines: QuoteLine[];
+  unknown: { requested: string; suggestions: string[] }[];
+  subtotalCents: number;
+  travelFeeCents: number;
+  totalCents: number;
+};
+
+/** Match what the customer named to the price list and add everything up (plus the call-out fee once). */
+export function quote(list: PriceList, requested: { name: string; quantity?: number }[]): QuoteResult {
+  const lines: QuoteLine[] = [];
+  const unknown: QuoteResult["unknown"] = [];
+  for (const r of requested) {
+    const quantity = Math.max(1, Math.round(r.quantity ?? 1));
+    const rt = tokens(r.name);
+    const ranked = list.items
+      .map((item) => ({ item, score: similarity(r.name, item.name) }))
+      .sort((a, b) => b.score - a.score);
+    const best = ranked[0];
+    // Every word of the request appears in these items; if several fit and none is the exact name, ask which one.
+    const fits = list.items.filter((item) => {
+      const it = tokens(item.name);
+      return rt.length > 0 && rt.every((t) => it.some((y) => sameWord(t, y)));
+    });
+    const exact = best && best.score >= 2;
+    let pick: PriceItem | null = null;
+    if (exact) pick = best.item;
+    else if (fits.length === 1) pick = fits[0];
+    else if (fits.length === 0 && best && best.score >= 0.5 && (!ranked[1] || best.score - ranked[1].score >= 0.15)) pick = best.item;
+    if (pick) {
+      lines.push({ requested: r.name, matched: pick.name, quantity, unitCents: pick.cents, lineCents: pick.cents * quantity });
+    } else {
+      const names = (fits.length > 1 ? fits : ranked.filter((x) => x.score > 0).map((x) => x.item)).slice(0, 5).map((i) => i.name);
+      unknown.push({ requested: r.name, suggestions: names });
+    }
+  }
+  const subtotalCents = lines.reduce((s, l) => s + l.lineCents, 0);
+  const travelFeeCents = lines.length > 0 ? (list.travelFeeCents ?? 0) : 0;
+  return { lines, unknown, subtotalCents, travelFeeCents, totalCents: subtotalCents + travelFeeCents };
+}
+
+export const euro = (cents: number) => `€ ${(cents / 100).toLocaleString("nl-NL", { minimumFractionDigits: cents % 100 ? 2 : 0 })}`;

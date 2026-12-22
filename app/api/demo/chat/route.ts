@@ -15,12 +15,15 @@ export async function POST(request: Request) {
   } | null;
   const name = typeof body?.name === "string" ? body.name.slice(0, 80) : "";
   const knowledge = typeof body?.knowledge === "string" ? body.knowledge.slice(0, 30000) : "";
-  const raw = Array.isArray(body?.messages) ? body.messages.slice(-12) : [];
+  const raw = Array.isArray(body?.messages) ? body.messages.slice(-30) : [];
   const turns: ChatTurn[] = raw
     .filter((m): m is ChatTurn => (m?.role === "user" || m?.role === "assistant") && typeof m?.content === "string")
     .map((m) => ({ role: m.role, content: m.content.slice(0, 600) }));
 
-  if (!name || !knowledge || turns.length === 0 || turns[0].role !== "user" || turns[turns.length - 1].role !== "user") {
+  // A long conversation is cut from the front; it must still start with the customer.
+  while (turns.length > 0 && turns[0].role !== "user") turns.shift();
+
+  if (!name || !knowledge || turns.length === 0 || turns[turns.length - 1].role !== "user") {
     return NextResponse.json({ error: "invalid" }, { status: 400 });
   }
 
