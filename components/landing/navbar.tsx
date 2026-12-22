@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 export function Navbar({ t, lang, path = "" }: { t: Dict; lang: Locale; path?: string }) {
   const [before, after] = [t.nav.links.slice(0, 3), t.nav.links.slice(3)];
-  const linkClass = "transition-colors hover:text-foreground";
+  const linkClass = "whitespace-nowrap transition-colors hover:text-foreground";
 
   return (
     <header className="sticky top-0 z-50 border-b bg-background/80 backdrop-blur-lg">
@@ -17,7 +17,7 @@ export function Navbar({ t, lang, path = "" }: { t: Dict; lang: Locale; path?: s
           </span>
           Voicechat
         </Link>
-        <nav className="hidden items-center gap-8 text-sm text-muted-foreground md:flex">
+        <nav className="hidden items-center gap-5 text-sm text-muted-foreground md:flex xl:gap-8">
           {before.map((l) => (
             <Link key={l.href} href={`/${lang}${l.href}`} className={linkClass}>
               {l.label}
@@ -77,7 +77,7 @@ export function Navbar({ t, lang, path = "" }: { t: Dict; lang: Locale; path?: s
           >
             {t.nav.demo}
           </Button>
-          <Button nativeButton={false} variant="ghost" size="lg" className="hidden lg:inline-flex" render={<a href="#" />}>
+          <Button nativeButton={false} variant="ghost" size="lg" className="hidden xl:inline-flex" render={<a href="#" />}>
             {t.nav.login}
           </Button>
           <Button nativeButton={false} size="lg" render={<a href="#" />}>
