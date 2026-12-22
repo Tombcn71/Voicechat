@@ -288,10 +288,10 @@ export function DemoChat({
           <Sparkles className="size-5" />
         </div>
         <div className="relative min-w-0 flex-1">
-          <p className="truncate text-sm font-bold tracking-widest uppercase">
+          <p className="truncate text-lg leading-tight font-bold">{labels.ask}</p>
+          <p className="truncate text-xs opacity-80">
             {labels.titlePrefix} {name}
           </p>
-          <p className="text-xs opacity-80">{labels.subtitle}</p>
         </div>
         <button
           onClick={() => setOpen(false)}

@@ -193,6 +193,7 @@ export const es = {
       pillPrice: "¿Quieres un precio ya?",
       titlePrefix: "Asistente de",
       subtitle: "Demo · Pregúntame lo que quieras",
+      ask: "Pregúntame lo que quieras",
       placeholder: "Escribe o pulsa el micrófono…",
       listening: "Te escucho…",
       send: "Enviar",

@@ -194,6 +194,7 @@ export const nl: Dict = {
       pillPrice: "Direct een prijs?",
       titlePrefix: "Assistent van",
       subtitle: "Demo · Vraag maar raak",
+      ask: "Vraag me wat je wilt",
       placeholder: "Typ of tik op de microfoon…",
       listening: "Ik luister…",
       send: "Verstuur",
