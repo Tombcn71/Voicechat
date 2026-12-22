@@ -2,6 +2,7 @@ export type RecognitionEvent = { results: ArrayLike<ArrayLike<{ transcript: stri
 export type Recognition = {
   lang: string;
   interimResults: boolean;
+  continuous: boolean;
   onresult: ((e: RecognitionEvent) => void) | null;
   onend: (() => void) | null;
   onerror: (() => void) | null;

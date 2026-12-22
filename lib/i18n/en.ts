@@ -198,6 +198,7 @@ export const en: Dict = {
       listening: "Listening…",
       send: "Send",
       mic: "Talk to the chat",
+      micTip: "Tap the microphone and just tell me.",
       close: "Close",
       open: "Open chat",
       error: "I can't answer right now. Please try again in a moment.",

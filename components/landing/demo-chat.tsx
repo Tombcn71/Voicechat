@@ -147,25 +147,39 @@ export function DemoChat({
     const rec = new Ctor();
     rec.lang = speechLocales[lang];
     rec.interimResults = true;
+    // Keep listening through short pauses; stop only after a real silence (or when the mic is tapped again).
+    rec.continuous = true;
     let finalText = "";
+    let silence: ReturnType<typeof setTimeout> | undefined;
+    const armSilence = () => {
+      clearTimeout(silence);
+      silence = setTimeout(() => rec.stop(), 3000);
+    };
     rec.onresult = (e) => {
       finalText = Array.from(e.results)
         .map((r) => r[0].transcript)
         .join("");
       setInput(finalText);
+      armSilence();
     };
     rec.onend = () => {
+      clearTimeout(silence);
       setListening(false);
       if (finalText.trim()) submit(finalText);
     };
-    rec.onerror = () => setListening(false);
+    rec.onerror = () => {
+      clearTimeout(silence);
+      setListening(false);
+    };
     recognition.current = rec;
     setListening(true);
     rec.start();
+    armSilence();
   }
 
   const busy = thinking || pending !== null;
   const showChips = !messages.some((m) => m.role === "user") && !thinking;
+  const showTip = canListen && showChips && !listening;
   const fresh = messages.length === 0 && pending === null;
 
   if (!open) {
@@ -208,7 +222,7 @@ export function DemoChat({
           <button
             onClick={() => openChat()}
             aria-label={labels.open}
-            className="flex size-16 items-center justify-center rounded-3xl bg-(--demo-brand) text-(--demo-on) shadow-xl shadow-black/25 transition hover:scale-105 md:size-20"
+            className="flex size-16 items-center justify-center rounded-3xl bg-(--demo-brand) text-(--demo-on) shadow-xl shadow-black/25 transition hover:scale-105 md:size-20 md:animate-wiggle motion-reduce:animate-none"
           >
             <VoiceBars className="h-7 md:h-9" />
           </button>
@@ -320,20 +334,26 @@ export function DemoChat({
         <div ref={bottomRef} />
       </div>
 
+      {showTip && (
+        <p className="flex items-center justify-center gap-2 border-t px-4 pt-3 text-center text-sm text-muted-foreground">
+          <Mic className="size-4 shrink-0 text-(--demo-brand)" />
+          {labels.micTip}
+        </p>
+      )}
       <form
         onSubmit={(e) => {
           e.preventDefault();
           submit();
         }}
-        className="flex items-center gap-2 border-t px-3 py-3"
+        className={cn("flex items-center gap-2 px-3 py-3", !showTip && "border-t")}
       >
-        <div className="flex min-h-11 flex-1 items-center gap-2 rounded-full border bg-background px-4">
+        <div className="flex min-h-14 flex-1 items-center gap-2 rounded-full border bg-background px-5">
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder={listening ? labels.listening : labels.placeholder}
             disabled={busy}
-            className="h-10 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+            className="h-12 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
           />
           {listening && <Waveform className="h-6 w-14 shrink-0 scale-y-50" />}
         </div>
@@ -342,20 +362,20 @@ export function DemoChat({
             type="button"
             onClick={toggleMic}
             aria-label={labels.mic}
-            className="relative flex size-11 shrink-0 items-center justify-center rounded-full border text-muted-foreground hover:text-foreground"
+            className="relative flex size-14 shrink-0 items-center justify-center rounded-full border-2 border-(--demo-brand)/40 text-(--demo-brand) hover:bg-(--demo-soft)"
           >
             {listening && <span className="absolute inset-0 animate-ring rounded-full bg-(--demo-brand)/30 motion-reduce:hidden" />}
             {micHint === "on" && !listening && (
               <span className="absolute inset-0 animate-ring rounded-full bg-(--demo-brand)/40 motion-reduce:hidden" />
             )}
-            <Mic className={cn("relative size-5", listening && "text-(--demo-brand)")} />
+            <Mic className="relative size-6" />
           </button>
         )}
         <button
           type="submit"
           aria-label={labels.send}
           disabled={busy || !input.trim()}
-          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-(--demo-brand) text-(--demo-on) disabled:opacity-40"
+          className="flex size-12 shrink-0 items-center justify-center rounded-full bg-(--demo-brand) text-(--demo-on) disabled:opacity-40"
         >
           <SendHorizontal className="size-5" />
         </button>

@@ -119,7 +119,12 @@ export async function answer(
               "- PRECIOS: cuando el cliente nombre artículos que tienen precio en <web>, usa SIEMPRE la herramienta calculate_price para el total " +
               "(nunca sumes tú). Si falta un dato para elegir el artículo, pregunta antes. Di el total en una frase y pregunta si está de acuerdo.\n" +
               "- SOLICITUD: cuando el cliente acepta el precio, pide de uno en uno la plaza (lugar), la planta, el día que le va bien, el nombre y el teléfono; " +
-              "con todo ello llama a submit_request y confirma en una frase que el negocio se pondrá en contacto.\n\n" +
+              "con todo ello llama a submit_request y confirma en una frase que el negocio se pondrá en contacto.\n" +
+              "- VIVIENDA ENTERA o mucho volumen (precio por m³ en <web>): el cliente solo quiere saber el precio. NO hables de citas ni visitas y NUNCA digas que no hay precio. " +
+              "Pregunta solo: lugar, tipo de vivienda y metros cuadrados (de uno en uno). No preguntes cuánto hay dentro: usa el volumen medio de esta tabla (m² → m³ de inventario): " +
+              "25 m² → 7 m³, 35 → 10, 60 → 18, 75 → 25, 120 → 38, 135 → 45, 180 → 55 (interpola entre valores; fuera de la tabla, unos 0,3 m³ por m²). " +
+              "Calcula el precio con calculate_price (artículo de residuos mezclados por m³, cantidad = m³ estimados) y di una cifra concreta en una frase, " +
+              "aclarando que es una indicación según el tamaño medio. No menciones suplementos por planta ni otros extras que no estén en <web>. Después de la cifra pregunta UNA vez si además hay residuos de obra (suelos, cocina, escombros, madera). Si los hay, pregunta cuántos m³ (o m² de suelo) y añádelos con calculate_price usando los artículos de obra de <web> (por ejemplo residuos de obra por m³, laminado por m²). Luego pregunta si está de acuerdo y sigue con la solicitud.\n\n" +
               `<web>\n${knowledge}\n</web>`
       );
   const list = parsePriceList(knowledge);
@@ -137,7 +142,7 @@ export async function answer(
             type: "array",
             items: {
               type: "object",
-              properties: { name: { type: "string" }, quantity: { type: "integer", minimum: 1 } },
+              properties: { name: { type: "string" }, quantity: { type: "number", minimum: 0.5, description: "Pieces, or the amount in the unit of the item (m³, m², meter)" } },
               required: ["name"],
             },
           },

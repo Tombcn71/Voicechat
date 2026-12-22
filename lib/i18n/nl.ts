@@ -197,6 +197,7 @@ export const nl: Dict = {
       listening: "Ik luister…",
       send: "Verstuur",
       mic: "Praat tegen de chat",
+      micTip: "Tik op de microfoon en vertel het me gewoon.",
       close: "Sluiten",
       open: "Chat openen",
       error: "Ik kan nu niet antwoorden. Probeer het over even nog eens.",

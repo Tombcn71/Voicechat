@@ -35,7 +35,7 @@ export function leadText(l: LeadInput): string {
   ];
   if (q && q.lines.length > 0) {
     lines.push("", "Wat de klant laat ophalen:");
-    for (const line of q.lines) lines.push(`- ${line.quantity}x ${line.matched}: ${euro(line.lineCents)}`);
+    for (const line of q.lines) lines.push(`- ${line.unit ? `${line.quantity} ${line.unit}` : `${line.quantity}x`} ${line.matched}: ${euro(line.lineCents)}`);
     if (q.travelFeeCents) lines.push(`- Voorrijkosten: ${euro(q.travelFeeCents)}`);
     lines.push(`TOTAAL (indicatie, begane grond): ${euro(q.totalCents)}`);
   }

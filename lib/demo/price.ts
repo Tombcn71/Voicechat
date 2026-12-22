@@ -1,6 +1,6 @@
 // Price list parsing and price calculation. The total is always computed here, in code, never by the model.
 
-export type PriceItem = { name: string; cents: number };
+export type PriceItem = { name: string; cents: number; unit?: string };
 export type PriceList = { items: PriceItem[]; travelFeeCents: number | null };
 
 const toCents = (raw: string) => Math.round(parseFloat(raw.replace(",", ".")) * 100);
@@ -17,12 +17,12 @@ export function parsePriceList(knowledge: string): PriceList {
       if (m) travelFeeCents = toCents(m[1]);
       continue;
     }
-    const m = line.match(/^(.{2,70}?)\s*:\s*€\s?(\d+(?:[.,]\d{1,2})?)\s*$/);
+    const m = line.match(/^(.{2,70}?)\s*:\s*€\s?(\d+(?:[.,]\d{1,2})?)(?:\s+per\s+(m³|m²|m3|m2|meter))?\s*$/i);
     if (!m) continue;
     const name = m[1].trim();
     if (/voorrijkosten/i.test(name) || seen.has(name.toLowerCase())) continue;
     seen.add(name.toLowerCase());
-    items.push({ name, cents: toCents(m[2]) });
+    items.push({ name, cents: toCents(m[2]), unit: m[3]?.toLowerCase().replace("3", "³").replace("2", "²") });
   }
   return { items, travelFeeCents };
 }
@@ -53,7 +53,7 @@ function similarity(a: string, b: string): number {
   return (exact + 0.6 * soft) / (ta.length + tb.length - exact - soft);
 }
 
-export type QuoteLine = { requested: string; matched: string; quantity: number; unitCents: number; lineCents: number };
+export type QuoteLine = { requested: string; matched: string; unit?: string; quantity: number; unitCents: number; lineCents: number };
 export type QuoteResult = {
   lines: QuoteLine[];
   unknown: { requested: string; suggestions: string[] }[];
@@ -67,7 +67,7 @@ export function quote(list: PriceList, requested: { name: string; quantity?: num
   const lines: QuoteLine[] = [];
   const unknown: QuoteResult["unknown"] = [];
   for (const r of requested) {
-    const quantity = Math.max(1, Math.round(r.quantity ?? 1));
+    const quantity = Math.max(0.5, Math.round((r.quantity ?? 1) * 10) / 10);
     const rt = tokens(r.name);
     const ranked = list.items
       .map((item) => ({ item, score: similarity(r.name, item.name) }))
@@ -84,7 +84,7 @@ export function quote(list: PriceList, requested: { name: string; quantity?: num
     else if (fits.length === 1) pick = fits[0];
     else if (fits.length === 0 && best && best.score >= 0.5 && (!ranked[1] || best.score - ranked[1].score >= 0.15)) pick = best.item;
     if (pick) {
-      lines.push({ requested: r.name, matched: pick.name, quantity, unitCents: pick.cents, lineCents: pick.cents * quantity });
+      lines.push({ requested: r.name, matched: pick.name, unit: pick.unit, quantity, unitCents: pick.cents, lineCents: Math.round(pick.cents * quantity) });
     } else {
       const names = (fits.length > 1 ? fits : ranked.filter((x) => x.score > 0).map((x) => x.item)).slice(0, 5).map((i) => i.name);
       unknown.push({ requested: r.name, suggestions: names });

@@ -196,6 +196,7 @@ export const es = {
       listening: "Te escucho…",
       send: "Enviar",
       mic: "Habla con el chat",
+      micTip: "Pulsa el micrófono y cuéntamelo con tu voz.",
       close: "Cerrar",
       open: "Abrir chat",
       error: "Ahora mismo no puedo responder. Inténtalo de nuevo en un momento.",
