@@ -1,3 +1,4 @@
+import { sectorMenu } from "@/lib/i18n/sectors";
 import Link from "next/link";
 import { AudioLines, ChevronDown, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -30,7 +31,7 @@ export function Navbar({ t, lang, path = "" }: { t: Dict; lang: Locale; path?: s
             </button>
             <div className="invisible absolute top-full left-1/2 z-50 -translate-x-1/2 pt-3 opacity-0 transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
               <div className="w-64 rounded-xl border bg-popover p-2 text-popover-foreground shadow-lg">
-                {t.sectors.items.map((s) => (
+                {sectorMenu[lang].map((s) => (
                   <Link
                     key={s.slug}
                     href={`/${lang}/sectores/${s.slug}`}

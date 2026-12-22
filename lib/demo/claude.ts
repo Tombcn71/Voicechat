@@ -213,6 +213,8 @@ export async function answer(
       messages,
       ...(tools.length > 0 ? { tools } : {}),
     });
+    // Token usage per call, to keep an eye on the cost per conversation (no content is logged).
+    if (process.env.DEMO_LOG_USAGE) console.log("USAGE " + JSON.stringify(res.usage));
     if (res.stop_reason === "refusal") throw new Error("model refused");
     if (res.stop_reason !== "tool_use") {
       const text = textOf(res.content);
