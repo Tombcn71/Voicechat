@@ -26,9 +26,11 @@ export async function POST(request: Request) {
   let site = scraped instanceof Error ? null : scraped;
 
   // Plain fetch blocked (bot protection) or the text is loaded by JavaScript: use the page the browser rendered.
-  if ((!site || site.knowledge.length < 200) && fold?.html) {
+  // Also when the plain page has no links to follow (menu built with JavaScript): the rendered page has them.
+  if ((!site || site.knowledge.length < 200 || site.pages === 0) && fold?.html) {
     try {
-      site = await scrapeSite(url, { url: new URL(fold.finalUrl), html: fold.html });
+      const rendered = await scrapeSite(url, { url: new URL(fold.finalUrl), html: fold.html });
+      if (!site || rendered.knowledge.length > site.knowledge.length) site = rendered;
     } catch (e) {
       console.error("demo scrape (rendered) failed", e);
     }

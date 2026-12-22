@@ -9,15 +9,28 @@ export type Site = {
   heroImage?: string;
   logo?: string;
   knowledge: string;
+  /** How many extra pages (besides the home page) were read. */
+  pages: number;
 };
 
-const PAGE_KEYWORDS = [
-  "servicio", "service", "contacto", "contact", "nosotros", "sobre", "about", "equipo", "tarifa", "precio",
-  "honorario", "autonomo", "autónomo", "empresa", "fiscal", "laboral", "contab", "cita", "faq", "pregunta",
+// Pages worth reading besides the home page. Pricing pages weigh most: that is what visitors ask about first.
+// Dutch, Spanish, English (+ a few German/French) keywords, matched against the link path and its text.
+const PRICE_KEYWORDS = [
+  "tarief", "tarieven", "prijs", "prijzen", "kosten", "pakket", "abonnement", "honorar",
+  "tarifa", "precio", "planes", "pricing", "price", "rates", "fees", "cost", "packages", "plans",
+  "preis", "tarif", "prix",
 ];
-const MAX_PAGES = 4;
-const MAX_PAGE_CHARS = 3500;
-const MAX_KNOWLEDGE_CHARS = 14000;
+const PAGE_KEYWORDS = [
+  "dienst", "diensten", "aanbod", "werkwijze", "aanpak", "over-ons", "over ons", "wie-zijn", "team", "contact", "afspraak",
+  "offerte", "openingstijden", "veelgestelde", "vragen", "faq", "producten", "assortiment", "werk", "projecten",
+  "servicio", "contacto", "nosotros", "sobre", "equipo", "autonomo", "autónomo", "empresa", "fiscal", "laboral",
+  "contab", "cita", "pregunta", "presupuesto", "horario", "productos",
+  "service", "services", "about", "appointment", "quote", "opening-hours", "products", "solutions", "how-it-works",
+  "leistungen", "kontakt", "über uns", "prestations", "nous",
+];
+const MAX_PAGES = 6;
+const MAX_PAGE_CHARS = 3200;
+const MAX_KNOWLEDGE_CHARS = 16000;
 
 const clean = (s: string) =>
   s
@@ -42,7 +55,19 @@ function pageText($: cheerio.CheerioAPI): string {
     const text = clean($(el).text());
     if (text.length > 2 && lines[lines.length - 1] !== text) lines.push(text);
   });
-  return lines.join("\n").slice(0, MAX_PAGE_CHARS);
+  let text = lines.join("\n");
+  if (text.length < 500) {
+    // Pricing tables and cards are often plain divs/spans: take the visible text instead.
+    const raw = $("main, body")
+      .first()
+      .find("div, span, section, article")
+      .filter((_, el) => $(el).children().length === 0)
+      .map((_, el) => clean($(el).text()))
+      .get()
+      .filter((t, i, all) => t.length > 1 && all[i - 1] !== t);
+    if (raw.join("\n").length > text.length) text = raw.join("\n");
+  }
+  return text.slice(0, MAX_PAGE_CHARS);
 }
 
 function contacts($: cheerio.CheerioAPI): string[] {
@@ -93,7 +118,7 @@ function pickName($: cheerio.CheerioAPI, host: string): string {
   return best.slice(0, 60);
 }
 
-function rankLinks($: cheerio.CheerioAPI, base: URL): URL[] {
+export function rankLinks($: cheerio.CheerioAPI, base: URL): URL[] {
   const seen = new Set<string>([base.toString()]);
   const scored: { url: URL; score: number }[] = [];
   $("a[href]").each((_, a) => {
@@ -105,14 +130,18 @@ function rankLinks($: cheerio.CheerioAPI, base: URL): URL[] {
     } catch {
       return;
     }
-    if (url.host !== base.host || /\.(pdf|jpg|jpeg|png|gif|zip|webp)$/i.test(url.pathname)) return;
+    // www.site.nl and site.nl are the same site
+    const bare = (h: string) => h.replace(/^www\./, "");
+    if (bare(url.host) !== bare(base.host) || /\.(pdf|jpg|jpeg|png|gif|zip|webp)$/i.test(url.pathname)) return;
     url.hash = "";
     url.search = "";
     const key = url.toString();
     if (seen.has(key)) return;
     seen.add(key);
     const hay = `${url.pathname} ${$(a).text()}`.toLowerCase();
-    const score = PAGE_KEYWORDS.reduce((n, k) => n + (hay.includes(k) ? 1 : 0), 0);
+    const score =
+      PRICE_KEYWORDS.reduce((n, k) => n + (hay.includes(k) ? 4 : 0), 0) +
+      PAGE_KEYWORDS.reduce((n, k) => n + (hay.includes(k) ? 1 : 0), 0);
     if (score > 0) scored.push({ url, score });
   });
   return scored.sort((a, b) => b.score - a.score).slice(0, MAX_PAGES).map((s) => s.url);
@@ -149,6 +178,7 @@ export async function scrapeSite(start: URL, preloaded?: { url: URL; html: strin
   const knowledge = [home, ...subPages].filter(Boolean).join("\n\n").slice(0, MAX_KNOWLEDGE_CHARS);
 
   return {
+    pages: subPages.filter(Boolean).length,
     url: base.toString(),
     name,
     headline: h1 || name,
