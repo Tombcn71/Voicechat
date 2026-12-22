@@ -367,15 +367,15 @@ export function DemoChat({
           e.preventDefault();
           submit();
         }}
-        className={cn("flex items-center gap-2 px-3 py-3", !showTip && "border-t")}
+        className={cn("flex items-center gap-2 px-3 py-3 md:gap-2", !showTip && "border-t")}
       >
-        <div className="flex min-h-14 flex-1 items-center gap-2 rounded-full border bg-background px-5">
+        <div className="flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-full border bg-background px-4 md:min-h-14 md:px-5">
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder={listening ? labels.listening : labels.placeholder}
             disabled={busy}
-            className="h-12 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
+            className="h-11 w-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground md:h-12"
           />
           {listening && <Waveform className="h-6 w-14 shrink-0 scale-y-50" />}
         </div>
@@ -384,7 +384,7 @@ export function DemoChat({
             type="button"
             onClick={toggleMic}
             aria-label={labels.mic}
-            className="relative flex size-14 shrink-0 items-center justify-center rounded-full border-2 border-(--demo-brand)/40 text-(--demo-brand) hover:bg-(--demo-soft)"
+            className="relative flex size-12 shrink-0 items-center justify-center rounded-full border-2 md:size-14 border-(--demo-brand)/40 text-(--demo-brand) hover:bg-(--demo-soft)"
           >
             {listening && <span className="absolute inset-0 animate-ring rounded-full bg-(--demo-brand)/30 motion-reduce:hidden" />}
             {micHint === "on" && !listening && (
@@ -397,7 +397,7 @@ export function DemoChat({
           type="submit"
           aria-label={labels.send}
           disabled={busy || !input.trim()}
-          className="flex size-12 shrink-0 items-center justify-center rounded-full bg-(--demo-brand) text-(--demo-on) disabled:opacity-40"
+          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-(--demo-brand) text-(--demo-on) disabled:opacity-40 md:size-12"
         >
           <SendHorizontal className="size-5" />
         </button>
