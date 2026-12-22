@@ -1,9 +1,19 @@
 // Price list parsing and price calculation. The total is always computed here, in code, never by the model.
 
-export type PriceItem = { name: string; cents: number; unit?: string };
+export type PriceItem = { name: string; cents: number; unit?: string; from?: boolean };
+/** Units that repeat (monthly fee, yearly fee) are totalled apart from one-off prices. */
+export const RECURRING_UNITS = ["maand", "kwartaal", "jaar"];
 export type PriceList = { items: PriceItem[]; travelFeeCents: number | null };
 
-const toCents = (raw: string) => Math.round(parseFloat(raw.replace(",", ".")) * 100);
+/** "1.450", "1.450,50", "75,5" and "75.50" all become cents. */
+function toCents(raw: string): number {
+  let v = raw;
+  if (v.includes(".") && v.includes(",")) v = v.lastIndexOf(",") > v.lastIndexOf(".") ? v.replace(/\./g, "").replace(",", ".") : v.replace(/,/g, "");
+  else if (/^\d{1,3}(\.\d{3})+$/.test(v)) v = v.replace(/\./g, "");
+  else v = v.replace(",", ".");
+  return Math.round(parseFloat(v) * 100);
+}
+const AMOUNT = String.raw`\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?`;
 
 /** Reads lines like "Wasmachine: € 50" (as produced by the scraper) and a "Voorrijkosten: €45" line. */
 export function parsePriceList(knowledge: string): PriceList {
@@ -17,14 +27,30 @@ export function parsePriceList(knowledge: string): PriceList {
       if (m) travelFeeCents = toCents(m[1]);
       continue;
     }
-    const m = line.match(/^(.{2,70}?)\s*:\s*€\s?(\d+(?:[.,]\d{1,2})?)(?:\s+per\s+(m³|m²|m3|m2|meter))?\s*$/i);
+    const m = line.match(
+      new RegExp(
+        String.raw`^(.{2,70}?)\s*:\s*(vanaf|v\.a\.|desde|a partir de|from)?\s*€\s?(${AMOUNT})` +
+          String.raw`(?:\s*(?:\/|per|al|por)\s*(m³|m²|m3|m2|meter|uur|hora|maand|mes|kwartaal|trimestre|jaar|año|deelnemer|persoon|persona|stuk|aangifte))?` +
+          String.raw`(?:\s*(?:eenmalig|éénmalig|único|one-off|excl[^\n]*|incl[^\n]*|ex\.?[^\n]*|inc\.?[^\n]*))?\s*$`,
+        "i",
+      ),
+    );
     if (!m) continue;
     const name = m[1].trim();
     if (/voorrijkosten/i.test(name) || seen.has(name.toLowerCase())) continue;
     seen.add(name.toLowerCase());
-    items.push({ name, cents: toCents(m[2]), unit: m[3]?.toLowerCase().replace("3", "³").replace("2", "²") });
+    items.push({ name, cents: toCents(m[3]), unit: normUnit(m[4]), from: Boolean(m[2]) });
   }
   return { items, travelFeeCents };
+}
+
+const UNIT_ALIASES: Record<string, string> = {
+  mes: "maand", trimestre: "kwartaal", año: "jaar", hora: "uur", persona: "persoon",
+};
+function normUnit(raw?: string): string | undefined {
+  if (!raw) return undefined;
+  const u = raw.toLowerCase().replace("m3", "m³").replace("m2", "m²");
+  return UNIT_ALIASES[u] ?? u;
 }
 
 const norm = (s: string) =>
@@ -53,13 +79,16 @@ function similarity(a: string, b: string): number {
   return (exact + 0.6 * soft) / (ta.length + tb.length - exact - soft);
 }
 
-export type QuoteLine = { requested: string; matched: string; unit?: string; quantity: number; unitCents: number; lineCents: number };
+export type QuoteLine = { requested: string; matched: string; unit?: string; from?: boolean; quantity: number; unitCents: number; lineCents: number };
 export type QuoteResult = {
   lines: QuoteLine[];
   unknown: { requested: string; suggestions: string[] }[];
   subtotalCents: number;
   travelFeeCents: number;
+  /** One-off total (without the recurring fees below). */
   totalCents: number;
+  /** Recurring fees, e.g. per month or per year. */
+  recurring: { per: string; cents: number }[];
 };
 
 /** Match what the customer named to the price list and add everything up (plus the call-out fee once). */
@@ -84,15 +113,20 @@ export function quote(list: PriceList, requested: { name: string; quantity?: num
     else if (fits.length === 1) pick = fits[0];
     else if (fits.length === 0 && best && best.score >= 0.5 && (!ranked[1] || best.score - ranked[1].score >= 0.15)) pick = best.item;
     if (pick) {
-      lines.push({ requested: r.name, matched: pick.name, unit: pick.unit, quantity, unitCents: pick.cents, lineCents: Math.round(pick.cents * quantity) });
+      lines.push({ requested: r.name, matched: pick.name, unit: pick.unit, from: pick.from, quantity, unitCents: pick.cents, lineCents: Math.round(pick.cents * quantity) });
     } else {
       const names = (fits.length > 1 ? fits : ranked.filter((x) => x.score > 0).map((x) => x.item)).slice(0, 5).map((i) => i.name);
       unknown.push({ requested: r.name, suggestions: names });
     }
   }
-  const subtotalCents = lines.reduce((s, l) => s + l.lineCents, 0);
-  const travelFeeCents = lines.length > 0 ? (list.travelFeeCents ?? 0) : 0;
-  return { lines, unknown, subtotalCents, travelFeeCents, totalCents: subtotalCents + travelFeeCents };
+  const isRecurring = (l: QuoteLine) => RECURRING_UNITS.includes(l.unit ?? "");
+  const subtotalCents = lines.filter((l) => !isRecurring(l)).reduce((s, l) => s + l.lineCents, 0);
+  const travelFeeCents = lines.some((l) => !isRecurring(l)) ? (list.travelFeeCents ?? 0) : 0;
+  const recurring = RECURRING_UNITS.map((per) => ({
+    per,
+    cents: lines.filter((l) => l.unit === per).reduce((s, l) => s + l.lineCents, 0),
+  })).filter((r) => r.cents > 0);
+  return { lines, unknown, subtotalCents, travelFeeCents, totalCents: subtotalCents + travelFeeCents, recurring };
 }
 
 export const euro = (cents: number) => `€ ${(cents / 100).toLocaleString("nl-NL", { minimumFractionDigits: cents % 100 ? 2 : 0 })}`;

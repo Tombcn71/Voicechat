@@ -16,21 +16,34 @@ const ACCEPT = /^(aceptar( todo(s)?| cookies)?|acepto|aceptar y cerrar|accept( a
 
 /** Plain JS run inside the page (kept as a string so no transpiler helpers leak in): finds the most prominent
  *  saturated colour in the viewport; CTA buttons weigh more. */
-const FIND_BRAND_COLOR = `(() => {
+export const FIND_BRAND_COLOR = `(() => {
   const vw = innerWidth, vh = innerHeight;
   const tally = new Map();
   const ctaTally = new Map();
+  // Modern sites use oklch(), lab(), color(srgb ...) etc.; a 1x1 canvas converts any CSS colour to RGB.
+  const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
   const parse = (s) => {
-    const m = s.match(/rgba?\\(([^)]+)\\)/);
-    if (!m) return null;
-    const p = m[1].split(/[ ,\\/]+/).filter(Boolean).map(Number);
-    return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 };
+    const m = s.match(/^rgba?\(([^)]+)\)$/);
+    if (m) {
+      const p = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number);
+      return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 };
+    }
+    if (!ctx || !s || s === "transparent") return null;
+    ctx.clearRect(0, 0, 1, 1);
+    ctx.fillStyle = "#000";
+    ctx.fillStyle = s;
+    ctx.fillRect(0, 0, 1, 1);
+    const d = ctx.getImageData(0, 0, 1, 1).data;
+    return { r: d[0], g: d[1], b: d[2], a: d[3] / 255 };
   };
   for (const el of Array.from(document.querySelectorAll("body *"))) {
     const rect = el.getBoundingClientRect();
     if (rect.bottom < 0 || rect.top > vh || rect.width < 24 || rect.height < 14) continue;
     const cs = getComputedStyle(el);
     if (cs.display === "none" || cs.visibility === "hidden") continue;
+    // Floating widgets (WhatsApp, chat, cookie banners, small fixed buttons) are not the brand.
+    if (el.closest('[class*="whatsapp" i],[id*="whatsapp" i],[class*="wa-" i],[class*="chat" i],[id*="chat" i],[class*="cookie" i],[id*="cookie" i],[class*="consent" i],a[href*="wa.me"],a[href*="whatsapp"]')) continue;
+    if ((cs.position === "fixed" || cs.position === "sticky") && rect.width * rect.height < vw * vh * 0.1) continue;
     const bg = parse(cs.backgroundColor);
     if (!bg || bg.a < 0.7) continue;
     const max = Math.max(bg.r, bg.g, bg.b), min = Math.min(bg.r, bg.g, bg.b);
@@ -42,9 +55,10 @@ const FIND_BRAND_COLOR = `(() => {
       const k = [bg.r, bg.g, bg.b].map((v) => Math.round(v / 6) * 6).join(",");
       ctaTally.set(k, (ctaTally.get(k) || 0) + area);
     }
-    if (sat < 0.3 || lum < 0.1 || lum > 0.86) continue;
+    // Dark navy counts as a brand colour; only near-black, greys and near-white are skipped.
+    if (sat < 0.3 || lum < 0.025 || lum > 0.86) continue;
     const key = [bg.r, bg.g, bg.b].map((v) => Math.round(v / 6) * 6).join(",");
-    tally.set(key, (tally.get(key) || 0) + Math.sqrt(area) * (isCta ? 6 : 1) * (0.5 + sat));
+    tally.set(key, (tally.get(key) || 0) + Math.sqrt(area) * (isCta ? 2.5 : 1) * (0.5 + sat));
   }
   let best = null, score = 0;
   for (const [key, value] of tally) if (value > score) { score = value; best = key; }

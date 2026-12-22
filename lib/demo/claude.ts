@@ -116,9 +116,9 @@ export async function answer(
               "- Citas: pide los datos de uno en uno (qué, dónde y cuándo; al final nombre y teléfono) y propón un momento; en esta demo no hay agenda real, pero deja claro que " +
               "queda anotado y que el equipo lo confirmará.\n" +
               "- Presupuestos: recoge los datos de uno en uno (qué, dónde, nombre y teléfono) y explica que el equipo lo enviará.\n" +
-              "- PRECIOS: cuando el cliente nombre artículos que tienen precio en <web>, usa SIEMPRE la herramienta calculate_price para el total " +
+              "- PRECIOS: cuando el cliente nombre artículos que tienen precio en <web>, usa SIEMPRE la herramienta calculate_price para el total (servicios, cuotas, honorarios fijos, tarifa por hora o por participante). El precio es lo que más importa al cliente: si <web> tiene el precio, dilo; si dice \"desde\"/\"vanaf\", di \"desde\". Las cuotas que se repiten (por mes, trimestre o año) se dicen aparte del importe único. " +
               "(nunca sumes tú). Si falta un dato para elegir el artículo, pregunta antes. Di el total en una frase y pregunta si está de acuerdo.\n" +
-              "- SOLICITUD: cuando el cliente acepta el precio, pide de uno en uno la plaza (lugar), la planta, el día que le va bien, el nombre y el teléfono; " +
+              "- SOLICITUD: cuando el cliente acepta el precio, pide de uno en uno solo lo que haga falta para este negocio: nombre y teléfono siempre; el lugar y la planta SOLO si el servicio se presta a domicilio o en el sitio del cliente; y el día o momento que le va bien para que le contacten; " +
               "con todo ello llama a submit_request y confirma en una frase que el negocio se pondrá en contacto.\n" +
               "- BOTONES: cuando hagas una pregunta con opciones cerradas (tipo de vivienda, planta, si hay residuos de obra, etc.), no las enumeres en la frase: añade al FINAL una última línea " +
               "con el formato `OPCIONES: a | b | c` (2 a 7 opciones cortas, en el idioma del cliente). Para el tipo de vivienda pregunta \"¿Qué tipo de vivienda es?\" con las opciones: " +
@@ -133,7 +133,7 @@ export async function answer(
       );
   const list = parsePriceList(knowledge);
   const tools: Anthropic.Beta.BetaTool[] = [];
-  if (kind === "demo" && list.items.length >= 3) {
+  if (kind === "demo" && list.items.length >= 1) {
     tools.push({
       name: "estimate_volume",
       description:
@@ -173,7 +173,7 @@ export async function answer(
       name: "submit_request",
       description:
         "Passes the customer's request on to the business. Only call when you have the customer's name and phone number " +
-        "and the place, and the customer has seen the price and agrees (or asked to be contacted).",
+        "and, when the service is delivered at the customer's location, the place; and the customer has seen the price and agrees (or asked to be contacted).",
       input_schema: {
         type: "object",
         properties: {
@@ -194,7 +194,7 @@ export async function answer(
             },
           },
         },
-        required: ["name", "phone", "place"],
+        required: ["name", "phone"],
       },
     });
   }
@@ -234,7 +234,8 @@ export async function answer(
       } else if (block.name === "calculate_price") {
         lastQuote = quote(list, (input.items as { name: string; quantity?: number }[]) ?? []);
         output = {
-          lines: lastQuote.lines.map((l) => ({ item: l.matched, quantity: l.quantity, price: euro(l.lineCents) })),
+          lines: lastQuote.lines.map((l) => ({ item: l.matched, quantity: l.quantity, unit: l.unit ?? null, price: euro(l.lineCents), price_is_from: Boolean(l.from) })),
+          recurring: lastQuote.recurring.map((r) => ({ per: r.per, total: euro(r.cents) })),
           travel_fee: lastQuote.travelFeeCents ? euro(lastQuote.travelFeeCents) : null,
           total: euro(lastQuote.totalCents),
           not_found_ask_customer: lastQuote.unknown,

@@ -70,7 +70,7 @@ function pageText($: cheerio.CheerioAPI, limit = MAX_PAGE_CHARS): string {
   // "Wasmachine" + "€ 50" on separate lines become one line, so item and price stay together.
   const merged: string[] = [];
   for (const line of lines) {
-    if (/^€\s?\d/.test(line) && merged.length > 0 && !/^€/.test(merged[merged.length - 1])) {
+    if (/^(?:vanaf|v\.a\.|desde|a partir de|from)?\s*€\s?\d/i.test(line) && merged.length > 0 && !/€/.test(merged[merged.length - 1])) {
       merged[merged.length - 1] += `: ${line}`;
     } else {
       merged.push(line);
