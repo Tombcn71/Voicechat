@@ -8,7 +8,7 @@ const str = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max
 function sanitize(raw: unknown): DemoData | null {
   const d = raw as Partial<DemoData> | null;
   if (!d || typeof d !== "object" || !d.site) return null;
-  const knowledge = str(d.knowledge, 20000);
+  const knowledge = str(d.knowledge, 30000);
   const greeting = str(d.greeting, 1200);
   const name = str(d.site.name, 80);
   if (!knowledge || !greeting || !name) return null;

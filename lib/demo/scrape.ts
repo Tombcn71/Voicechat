@@ -30,7 +30,8 @@ const PAGE_KEYWORDS = [
 ];
 const MAX_PAGES = 6;
 const MAX_PAGE_CHARS = 3200;
-const MAX_KNOWLEDGE_CHARS = 16000;
+const MAX_PRICE_PAGE_CHARS = 12000; // price lists are long and what visitors ask about most
+const MAX_KNOWLEDGE_CHARS = 26000;
 
 const clean = (s: string) =>
   s
@@ -48,26 +49,34 @@ function absolute(src: string | undefined, base: URL): string | undefined {
   }
 }
 
-function pageText($: cheerio.CheerioAPI): string {
-  $("script,style,noscript,svg,iframe,nav,form,button,select").remove();
+const BLOCKS = "h1,h2,h3,h4,h5,h6,p,li,td,th,dt,dd,blockquote,address,figcaption";
+
+/** Visible text of a page, one line per text block. Plain div/span rows (price lists, cards) are included. */
+function pageText($: cheerio.CheerioAPI, limit = MAX_PAGE_CHARS): string {
+  $("script,style,noscript,svg,iframe,nav,form,button,select,header,footer").remove();
+  $('[class*="cookie" i],[id*="cookie" i],[class*="consent" i],[id*="consent" i]').remove();
+  const root = $("main").length ? $("main").first() : $("body");
   const lines: string[] = [];
-  $("h1,h2,h3,h4,p,li,td,th,address,dt,dd,blockquote").each((_, el) => {
-    const text = clean($(el).text());
-    if (text.length > 2 && lines[lines.length - 1] !== text) lines.push(text);
+  root.find("*").each((_, el) => {
+    const $el = $(el);
+    const isBlock = $el.is(BLOCKS);
+    // Text blocks count as a whole; other elements only when they hold text themselves (no child elements).
+    if (!isBlock && $el.children().length > 0) return;
+    // Skip anything inside a text block that was already taken whole.
+    if ($el.parents(BLOCKS).length > 0) return;
+    const text = clean($el.text());
+    if (text.length > 1 && lines[lines.length - 1] !== text) lines.push(text);
   });
-  let text = lines.join("\n");
-  if (text.length < 500) {
-    // Pricing tables and cards are often plain divs/spans: take the visible text instead.
-    const raw = $("main, body")
-      .first()
-      .find("div, span, section, article")
-      .filter((_, el) => $(el).children().length === 0)
-      .map((_, el) => clean($(el).text()))
-      .get()
-      .filter((t, i, all) => t.length > 1 && all[i - 1] !== t);
-    if (raw.join("\n").length > text.length) text = raw.join("\n");
+  // "Wasmachine" + "€ 50" on separate lines become one line, so item and price stay together.
+  const merged: string[] = [];
+  for (const line of lines) {
+    if (/^€\s?\d/.test(line) && merged.length > 0 && !/^€/.test(merged[merged.length - 1])) {
+      merged[merged.length - 1] += `: ${line}`;
+    } else {
+      merged.push(line);
+    }
   }
-  return text.slice(0, MAX_PAGE_CHARS);
+  return merged.join("\n").slice(0, limit);
 }
 
 function contacts($: cheerio.CheerioAPI): string[] {
@@ -167,7 +176,8 @@ export async function scrapeSite(start: URL, preloaded?: { url: URL; html: strin
         const $$ = cheerio.load(h);
         const title = clean($$("title").first().text());
         const c = contacts($$);
-        return `## ${url.pathname}\n${title}\n${pageText($$)}\n${c.join("\n")}`;
+        const isPrice = PRICE_KEYWORDS.some((k) => url.pathname.toLowerCase().includes(k));
+        return `## ${url.pathname}\n${title}\n${pageText($$, isPrice ? MAX_PRICE_PAGE_CHARS : MAX_PAGE_CHARS)}\n${c.join("\n")}`;
       } catch {
         return "";
       }
