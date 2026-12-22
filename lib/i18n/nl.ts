@@ -191,6 +191,7 @@ export const nl: Dict = {
     },
     chat: {
       pill: "Hulp nodig?",
+      pillPrice: "Direct een prijs?",
       titlePrefix: "Assistent van",
       subtitle: "Demo · Vraag maar raak",
       placeholder: "Typ of tik op de microfoon…",

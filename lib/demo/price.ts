@@ -96,3 +96,23 @@ export function quote(list: PriceList, requested: { name: string; quantity?: num
 }
 
 export const euro = (cents: number) => `€ ${(cents / 100).toLocaleString("nl-NL", { minimumFractionDigits: cents % 100 ? 2 : 0 })}`;
+
+// Average inventory per home size (normal occupancy): [m², m³].
+const VOLUME_TABLE: [number, number][] = [[25, 7], [35, 10], [60, 18], [75, 25], [120, 38], [135, 45], [180, 55]];
+
+/** m³ of average inventory for a home: from the m² (interpolated). */
+export function estimateVolume(input: { m2?: number }): { m2: number; m3: number } | null {
+  const m2 = typeof input.m2 === "number" && input.m2 > 0 ? input.m2 : null;
+  if (m2 === null) return null;
+  const t = VOLUME_TABLE;
+  let m3: number;
+  if (m2 <= t[0][0]) m3 = (m2 / t[0][0]) * t[0][1];
+  else if (m2 >= t[t.length - 1][0]) m3 = (m2 / t[t.length - 1][0]) * t[t.length - 1][1];
+  else {
+    const i = t.findIndex(([x]) => x >= m2);
+    const [x0, y0] = t[i - 1];
+    const [x1, y1] = t[i];
+    m3 = y0 + ((m2 - x0) / (x1 - x0)) * (y1 - y0);
+  }
+  return { m2, m3: Math.round(m3 * 10) / 10 };
+}

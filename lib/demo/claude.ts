@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { Site } from "./scrape";
 import { saveLead } from "./leads";
-import { euro, parsePriceList, quote, type QuoteResult } from "./price";
+import { estimateVolume, euro, parsePriceList, quote, type QuoteResult } from "./price";
 
 // Opus 5.5 is the default; override with DEMO_MODEL (e.g. a faster model) without touching code.
 export const MODEL = process.env.DEMO_MODEL ?? "claude-opus-5-5";
@@ -120,16 +120,33 @@ export async function answer(
               "(nunca sumes tú). Si falta un dato para elegir el artículo, pregunta antes. Di el total en una frase y pregunta si está de acuerdo.\n" +
               "- SOLICITUD: cuando el cliente acepta el precio, pide de uno en uno la plaza (lugar), la planta, el día que le va bien, el nombre y el teléfono; " +
               "con todo ello llama a submit_request y confirma en una frase que el negocio se pondrá en contacto.\n" +
+              "- BOTONES: cuando hagas una pregunta con opciones cerradas (tipo de vivienda, planta, si hay residuos de obra, etc.), no las enumeres en la frase: añade al FINAL una última línea " +
+              "con el formato `OPCIONES: a | b | c` (2 a 7 opciones cortas, en el idioma del cliente). Para el tipo de vivienda pregunta \"¿Qué tipo de vivienda es?\" con las opciones: " +
+              "habitación de cuidados, estudio, flat, apartamento, casa adosada, casa de esquina, casa independiente (en neerlandés: Zorgkamer | Studio | Flat | Appartement | Tussenwoning | Hoekwoning | Vrijstaande woning). " +
+              "Sin opciones cerradas, no añadas esa línea.\n" +
               "- VIVIENDA ENTERA o mucho volumen (precio por m³ en <web>): el cliente solo quiere saber el precio. NO hables de citas ni visitas y NUNCA digas que no hay precio. " +
-              "Pregunta solo: lugar, tipo de vivienda y metros cuadrados (de uno en uno). No preguntes cuánto hay dentro: usa el volumen medio de esta tabla (m² → m³ de inventario): " +
-              "25 m² → 7 m³, 35 → 10, 60 → 18, 75 → 25, 120 → 38, 135 → 45, 180 → 55 (interpola entre valores; fuera de la tabla, unos 0,3 m³ por m²). " +
-              "Calcula el precio con calculate_price (artículo de residuos mezclados por m³, cantidad = m³ estimados) y di una cifra concreta en una frase, " +
+              "Pregunta de uno en uno: lugar (si queda fuera de la zona de trabajo de <web>, dilo enseguida), tipo de vivienda y, SIEMPRE después, \"¿Cuántos m² tiene aproximadamente?\". El precio depende de los m²: NUNCA supongas los m² por el tipo de vivienda y no des precio sin ellos. La planta, el día, el nombre y el teléfono se piden DESPUÉS de que el cliente acepte el precio. " +
+              "Si el cliente no sabe los m², pide una cifra aproximada y da una referencia (un piso suele tener unos 75 m², una casa adosada unos 120 m²), pero usa SOLO lo que el cliente confirme. " +
+              "Con los m² llama SIEMPRE a estimate_volume para obtener los m³ medios: nunca los calcules ni interpoles tú. Dile al cliente que es una estimación media del tamaño. " +
               "aclarando que es una indicación según el tamaño medio. No menciones suplementos por planta ni otros extras que no estén en <web>. Después de la cifra pregunta UNA vez si además hay residuos de obra (suelos, cocina, escombros, madera). Si los hay, pregunta cuántos m³ (o m² de suelo) y añádelos con calculate_price usando los artículos de obra de <web> (por ejemplo residuos de obra por m³, laminado por m²). Luego pregunta si está de acuerdo y sigue con la solicitud.\n\n" +
               `<web>\n${knowledge}\n</web>`
       );
   const list = parsePriceList(knowledge);
   const tools: Anthropic.Beta.BetaTool[] = [];
   if (kind === "demo" && list.items.length >= 3) {
+    tools.push({
+      name: "estimate_volume",
+      description:
+        "Average m³ of inventory of a whole home (normal occupancy), computed from the floor area the customer gave. " +
+        "ALWAYS use this for whole-home clearances; never estimate or interpolate m³ yourself. Then pass the m³ as quantity to calculate_price.",
+      input_schema: {
+        type: "object",
+        properties: {
+          m2: { type: "number", description: "Floor area in m² as stated by the customer" },
+        },
+        required: ["m2"],
+      },
+    });
     tools.push({
       name: "calculate_price",
       description:
@@ -209,7 +226,10 @@ export async function answer(
       if (block.type !== "tool_use") continue;
       const input = block.input as Record<string, unknown>;
       let output: unknown;
-      if (block.name === "calculate_price") {
+      if (block.name === "estimate_volume") {
+        const v = estimateVolume({ m2: Number(input.m2) || undefined });
+        output = v ? { m2: v.m2, m3: v.m3 } : { error: "unknown, ask the customer for the m2" };
+      } else if (block.name === "calculate_price") {
         lastQuote = quote(list, (input.items as { name: string; quantity?: number }[]) ?? []);
         output = {
           lines: lastQuote.lines.map((l) => ({ item: l.matched, quantity: l.quantity, price: euro(l.lineCents) })),

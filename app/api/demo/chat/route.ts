@@ -28,7 +28,13 @@ export async function POST(request: Request) {
   }
 
   try {
-    return NextResponse.json({ text: await answer(name, knowledge, turns, body?.kind === "self" ? "self" : "demo") });
+    const raw = await answer(name, knowledge, turns, body?.kind === "self" ? "self" : "demo");
+    // A closing line "OPCIONES: a | b | c" becomes tappable choices instead of text.
+    const m = raw.match(/\n?\s*(?:OPCIONES|OPTIES|OPTIONS)\s*:\s*(.+)\s*$/i);
+    const choices = m
+      ? m[1].split("|").map((c) => c.trim().replace(/[.`]+$/g, "")).filter((c) => c && c.length <= 40).slice(0, 7)
+      : [];
+    return NextResponse.json({ text: m ? raw.slice(0, m.index).trim() : raw, choices });
   } catch (e) {
     console.error("demo chat failed", e);
     return NextResponse.json({ error: "server" }, { status: 502 });

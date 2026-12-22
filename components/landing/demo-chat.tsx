@@ -7,6 +7,7 @@ import { speechLocales, type Dict, type Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { VoiceBars } from "./voice-bars";
 import { Waveform } from "./waveform";
+import { parsePriceList } from "@/lib/demo/price";
 
 type Message = { role: "user" | "assistant"; text: string };
 
@@ -37,6 +38,7 @@ export function DemoChat({
   const [pending, setPending] = useState<string | null>(null);
   const [chars, setChars] = useState(0);
   const [input, setInput] = useState("");
+  const [choices, setChoices] = useState<string[]>([]);
   const [listening, setListening] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const recognition = useRef<Recognition | null>(null);
@@ -75,6 +77,7 @@ export function DemoChat({
   async function ask(question: string, base: Message[]) {
     const convo = [...base, { role: "user" as const, text: question }];
     setMessages(convo);
+    setChoices([]);
     setThinking(true);
     let reply = labels.error;
     try {
@@ -87,7 +90,11 @@ export function DemoChat({
           messages: convo.slice(1).map((m) => ({ role: m.role, content: m.text })),
         }),
       });
-      if (res.ok) reply = ((await res.json()) as { text?: string }).text || reply;
+      if (res.ok) {
+        const json = (await res.json()) as { text?: string; choices?: string[] };
+        reply = json.text || reply;
+        setChoices(Array.isArray(json.choices) ? json.choices : []);
+      }
     } catch {
       // keep the friendly error reply
     }
@@ -179,6 +186,8 @@ export function DemoChat({
 
   const busy = thinking || pending !== null;
   const showChips = !messages.some((m) => m.role === "user") && !thinking;
+  // A business with a price list gets a pill that says what the chat offers, not just "help".
+  const hasPrices = parsePriceList(knowledge).items.length >= 3;
   const showTip = canListen && showChips && !listening;
   const fresh = messages.length === 0 && pending === null;
 
@@ -261,7 +270,7 @@ export function DemoChat({
               className="pointer-events-none absolute inset-y-0 left-0 w-1/3 animate-shimmer bg-linear-to-r from-transparent via-white/50 to-transparent motion-reduce:hidden"
             />
             {mobileBubbles ? <X className="relative size-5" /> : <VoiceBars className="relative h-5" />}
-            <span className="relative">{labels.pill}</span>
+            <span className="relative">{hasPrices ? labels.pillPrice : labels.pill}</span>
           </button>
         </div>
       </>
@@ -316,6 +325,19 @@ export function DemoChat({
           <div className="max-w-[88%] rounded-2xl rounded-bl-sm bg-white shadow-sm ring-1 ring-black/5 px-4 py-2.5 whitespace-pre-line">
             {pending.slice(0, chars)}
             <span className="ml-0.5 inline-block h-4 w-0.5 translate-y-0.5 animate-blink bg-foreground" />
+          </div>
+        )}
+        {choices.length > 0 && pending === null && !thinking && (
+          <div className="flex flex-wrap gap-2">
+            {choices.map((c) => (
+              <button
+                key={c}
+                onClick={() => submit(c)}
+                className="animate-in fade-in slide-in-from-bottom-1 rounded-full bg-white px-3.5 py-1.5 text-sm text-ink shadow-sm ring-1 ring-black/5 transition hover:bg-(--demo-soft)"
+              >
+                {c}
+              </button>
+            ))}
           </div>
         )}
         {showChips && (
