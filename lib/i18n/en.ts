@@ -195,7 +195,7 @@ export const en: Dict = {
       pillPrice: "Get a price now?",
       titlePrefix: "Smart assistant",
       subtitle: "Demo · Ask me anything",
-      ask: "Ask me anything",
+      ask: "Ask me anything…",
       placeholder: "Type or tap the mic…",
       listening: "Listening…",
       send: "Send",
