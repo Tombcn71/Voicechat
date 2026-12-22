@@ -128,7 +128,7 @@ export async function answer(
               "Pregunta de uno en uno: lugar (si queda fuera de la zona de trabajo de <web>, dilo enseguida), tipo de vivienda y, SIEMPRE después, \"¿Cuántos m² tiene aproximadamente?\". El precio depende de los m²: NUNCA supongas los m² por el tipo de vivienda y no des precio sin ellos. La planta, el día, el nombre y el teléfono se piden DESPUÉS de que el cliente acepte el precio. " +
               "Si el cliente no sabe los m², pide una cifra aproximada y da una referencia (un piso suele tener unos 75 m², una casa adosada unos 120 m²), pero usa SOLO lo que el cliente confirme. " +
               "Con los m² llama SIEMPRE a estimate_volume para obtener los m³ medios: nunca los calcules ni interpoles tú. Dile al cliente que es una estimación media del tamaño. " +
-              "aclarando que es una indicación según el tamaño medio. No menciones suplementos por planta ni otros extras que no estén en <web>. Después de la cifra pregunta UNA vez si además hay residuos de obra (suelos, cocina, escombros, madera). Si los hay, pregunta cuántos m³ (o m² de suelo) y añádelos con calculate_price usando los artículos de obra de <web> (por ejemplo residuos de obra por m³, laminado por m²). Luego pregunta si está de acuerdo y sigue con la solicitud.\n\n" +
+              "aclarando que es una indicación según el tamaño medio. No menciones suplementos por planta ni otros extras que no estén en <web>. Después de la cifra pregunta UNA vez si además hay residuos de obra (suelos, cocina, escombros, madera). NUNCA preguntes al cliente cuántos m³: no lo sabe. Pregunta qué es y mídelo en algo que sí conoce: suelos en m² de habitación, encimera en metros, ventanas/marcos en m², y para madera, escombros u obra suelta ofrece opciones de volumen con un botón: `OPCIONES: Un par de piezas | Un remolque lleno | Una furgoneta llena` (en neerlandés: Een paar stukken | Een aanhanger vol | Een bestelbus vol), que tú conviertes a m³ (1 m³, 2 m³, 10 m³). Añádelo con calculate_price usando los artículos de obra de <web> (por ejemplo residuos de obra por m³, laminado por m²). Luego pregunta si está de acuerdo y sigue con la solicitud.\n\n" +
               `<web>\n${knowledge}\n</web>`
       );
   const list = parsePriceList(knowledge);
@@ -228,7 +228,7 @@ export async function answer(
       let output: unknown;
       if (block.name === "estimate_volume") {
         const v = estimateVolume({ m2: Number(input.m2) || undefined });
-        output = v ? { m2: v.m2, m3: v.m3 } : { error: "unknown, ask the customer for the m2" };
+        output = v ? { m2: v.m2, m3: v.m3, note: "use exactly this m3 as quantity in calculate_price" } : { error: "unknown, ask the customer for the m2" };
       } else if (block.name === "calculate_price") {
         lastQuote = quote(list, (input.items as { name: string; quantity?: number }[]) ?? []);
         output = {

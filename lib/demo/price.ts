@@ -114,5 +114,5 @@ export function estimateVolume(input: { m2?: number }): { m2: number; m3: number
     const [x1, y1] = t[i];
     m3 = y0 + ((m2 - x0) / (x1 - x0)) * (y1 - y0);
   }
-  return { m2, m3: Math.round(m3 * 10) / 10 };
+  return { m2, m3: Math.round(m3) }; // whole m³, so the text and the calculation always agree
 }
