@@ -290,7 +290,7 @@ export function DemoChat({
         <div className="relative min-w-0 flex-1">
           <p className="truncate text-lg leading-tight font-bold">{labels.ask}</p>
           <p className="truncate text-xs opacity-80">
-            {labels.titlePrefix} {name}
+            {labels.titlePrefix} · {name}
           </p>
         </div>
         <button

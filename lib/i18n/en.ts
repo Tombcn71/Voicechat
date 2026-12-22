@@ -193,7 +193,7 @@ export const en: Dict = {
     chat: {
       pill: "Need help?",
       pillPrice: "Get a price now?",
-      titlePrefix: "Assistant of",
+      titlePrefix: "Smart assistant",
       subtitle: "Demo · Ask me anything",
       ask: "Ask me anything",
       placeholder: "Type or tap the mic…",
