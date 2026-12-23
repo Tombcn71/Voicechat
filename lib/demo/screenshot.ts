@@ -158,8 +158,10 @@ export async function captureFold(url: URL): Promise<Fold | null> {
     let desktop: Shot | null;
     let mobile: Shot | null;
     if (process.env.VERCEL) {
+      const started = Date.now();
       desktop = await shoot(browser, url, false);
-      mobile = await shoot(browser, url, true);
+      // Only skip the phone shot if the desktop one took very long, so there is time left for the rest.
+      mobile = Date.now() - started > 60000 ? null : await shoot(browser, url, true);
     } else {
       [desktop, mobile] = await Promise.all([shoot(browser, url, false), shoot(browser, url, true)]);
     }

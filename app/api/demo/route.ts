@@ -6,7 +6,7 @@ import { FetchError, normalizeUrl } from "@/lib/demo/safe-fetch";
 import { scrapeSite } from "@/lib/demo/scrape";
 import { captureFold } from "@/lib/demo/screenshot";
 
-export const maxDuration = 60;
+export const maxDuration = 180;
 
 const fail = (error: "invalid" | "fetch" | "rate" | "server", status: number) =>
   NextResponse.json({ error }, { status });
@@ -21,7 +21,8 @@ export async function POST(request: Request) {
 
   const [scraped, fold] = await Promise.all([
     scrapeSite(url).catch((e: unknown) => e as Error),
-    captureFold(url),
+    // Generous cap: only a site that never loads gets a demo without screenshot.
+    Promise.race([captureFold(url), new Promise<null>((resolve) => setTimeout(() => resolve(null), 100000))]),
   ]);
   let site = scraped instanceof Error ? null : scraped;
 
