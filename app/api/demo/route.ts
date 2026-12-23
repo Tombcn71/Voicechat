@@ -19,10 +19,11 @@ export async function POST(request: Request) {
   const url = typeof body?.url === "string" ? normalizeUrl(body.url) : null;
   if (!url) return fail("invalid", 400);
 
+  const timings: string[] = [];
   const [scraped, fold] = await Promise.all([
     scrapeSite(url).catch((e: unknown) => e as Error),
     // Generous cap: only a site that never loads gets a demo without screenshot.
-    Promise.race([captureFold(url), new Promise<null>((resolve) => setTimeout(() => resolve(null), 100000))]),
+    Promise.race([captureFold(url, (m) => { timings.push(m); console.log("fold", m); }), new Promise<null>((resolve) => setTimeout(() => resolve(null), 100000))]),
   ]);
   let site = scraped instanceof Error ? null : scraped;
 
@@ -62,7 +63,7 @@ export async function POST(request: Request) {
     };
     // The short link is created right away, so it can be shown (and copied) on the demo page.
     const shared = await publishDemo(data, lang, new URL(request.url).origin);
-    return NextResponse.json({ ...data, id: shared?.id, shareUrl: shared?.url });
+    return NextResponse.json({ ...data, id: shared?.id, shareUrl: shared?.url, ...(body && (body as { debug?: unknown }).debug ? { timings } : {}) });
   } catch (e) {
     console.error("demo config failed", e);
     return fail("server", 502);

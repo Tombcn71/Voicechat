@@ -85,7 +85,9 @@ async function dismissBanners(page: Page) {
 const MOBILE_UA =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1";
 
-async function shoot(browser: Browser, url: URL, mobile: boolean): Promise<Shot | null> {
+async function shoot(browser: Browser, url: URL, mobile: boolean, log: (s: string) => void = () => {}): Promise<Shot | null> {
+  const t0 = Date.now();
+  const step = (name: string) => log(`${mobile ? "mobile" : "desktop"} ${name} ${((Date.now() - t0) / 1000).toFixed(1)}s`);
   const context = await browser.newContext({
     viewport: mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 },
     deviceScaleFactor: mobile ? 2 : 1,
@@ -111,15 +113,30 @@ async function shoot(browser: Browser, url: URL, mobile: boolean): Promise<Shot 
       return (await ok) ? route.continue() : route.abort();
     });
     const page = await context.newPage();
+    step("context");
     await page.goto(url.toString(), { waitUntil: "domcontentloaded", timeout: 10000 });
-    await page.waitForLoadState("networkidle", { timeout: 3000 }).catch(() => {});
+    step("goto");
+    await page.waitForLoadState("networkidle", { timeout: 2500 }).catch(() => {});
     await page.waitForTimeout(600);
     await dismissBanners(page);
+    step("banners");
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(300);
     const brand = await page.evaluate<string | null>(FIND_BRAND_COLOR).catch(() => null);
-    const buffer = await page.screenshot({ type: "jpeg", quality: mobile ? 78 : 82 });
+    step("brand");
+    // Heavy sites (fonts, animations) can make the normal screenshot wait for ages; fall back to a direct capture.
+    const quality = mobile ? 78 : 82;
+    let buffer: Buffer;
+    try {
+      buffer = await page.screenshot({ type: "jpeg", quality, timeout: 7000, animations: "disabled", caret: "hide" });
+    } catch {
+      const cdp = await context.newCDPSession(page);
+      const { data } = await cdp.send("Page.captureScreenshot", { format: "jpeg", quality });
+      buffer = Buffer.from(data, "base64");
+    }
+    step("screenshot");
     const html = (await page.content()).slice(0, 1_500_000);
+    step("content");
     return { image: `data:image/jpeg;base64,${buffer.toString("base64")}`, brand, html, finalUrl: page.url() };
   } catch (e) {
     console.error(`fold capture failed (${mobile ? "mobile" : "desktop"})`, e);
@@ -144,10 +161,12 @@ async function launchBrowser(): Promise<Browser> {
   return chromium.launch({ channel: "chrome", headless: true });
 }
 
-export async function captureFold(url: URL): Promise<Fold | null> {
+export async function captureFold(url: URL, log: (s: string) => void = () => {}): Promise<Fold | null> {
   let browser: Browser;
+  const t0 = Date.now();
   try {
     browser = await launchBrowser();
+    log(`browser launched ${((Date.now() - t0) / 1000).toFixed(1)}s`);
   } catch (e) {
     // No browser available: the demo falls back to the version without a screenshot.
     console.error("browser launch failed", e instanceof Error ? e.message : e);
@@ -159,9 +178,9 @@ export async function captureFold(url: URL): Promise<Fold | null> {
     let mobile: Shot | null;
     if (process.env.VERCEL) {
       const started = Date.now();
-      desktop = await shoot(browser, url, false);
+      desktop = await shoot(browser, url, false, log);
       // Only skip the phone shot if the desktop one took very long, so there is time left for the rest.
-      mobile = Date.now() - started > 60000 ? null : await shoot(browser, url, true);
+      mobile = Date.now() - started > 60000 ? null : await shoot(browser, url, true, log);
     } else {
       [desktop, mobile] = await Promise.all([shoot(browser, url, false), shoot(browser, url, true)]);
     }
