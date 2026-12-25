@@ -48,7 +48,7 @@ export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as { data?: unknown; lang?: unknown } | null;
   const data = sanitize(body?.data);
   if (!data) return NextResponse.json({ error: "invalid" }, { status: 400 });
-  const lang = typeof body?.lang === "string" ? body.lang.slice(0, 5) : "es";
+  const lang = typeof body?.lang === "string" ? body.lang.slice(0, 5) : "nl";
 
   const shared = await publishDemo(data, lang, new URL(request.url).origin);
   if (!shared) return NextResponse.json({ error: "server" }, { status: 502 });

@@ -43,7 +43,7 @@ const statusStyle: Record<LeadStatus, string> = {
   verloren: "bg-muted text-muted-foreground",
 };
 const statuses: LeadStatus[] = ["nieuw", "gebeld", "gewonnen", "verloren"];
-const colors = ["#15405c", "#0f766e", "#7c3aed", "#be123c", "#c2410c", "#334155"];
+const colors = ["#0f5c5e", "#15405c", "#7c3aed", "#be123c", "#c2410c", "#334155"];
 const initials = (name: string) => name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
 
 type Page = "leads" | "chats" | "knowledge" | "options" | "look" | "alerts" | "plan";

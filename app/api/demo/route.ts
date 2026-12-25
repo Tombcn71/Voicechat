@@ -15,7 +15,7 @@ export async function POST(request: Request) {
   if (!rateLimit(`setup:${clientIp(request)}`, 60)) return fail("rate", 429);
 
   const body = (await request.json().catch(() => null)) as { url?: unknown; lang?: unknown } | null;
-  const lang = typeof body?.lang === "string" ? body.lang.slice(0, 5) : "es";
+  const lang = typeof body?.lang === "string" ? body.lang.slice(0, 5) : "nl";
   const url = typeof body?.url === "string" ? normalizeUrl(body.url) : null;
   if (!url) return fail("invalid", 400);
 

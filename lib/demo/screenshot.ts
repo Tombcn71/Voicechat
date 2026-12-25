@@ -94,7 +94,7 @@ async function shoot(browser: Browser, url: URL, mobile: boolean, log: (s: strin
     isMobile: mobile,
     hasTouch: mobile,
     userAgent: mobile ? MOBILE_UA : undefined,
-    locale: "es-ES",
+    locale: "nl-NL",
     serviceWorkers: "block",
   });
   try {

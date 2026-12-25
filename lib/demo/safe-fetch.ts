@@ -86,7 +86,7 @@ export async function safeFetchHtml(start: URL, timeoutMs = 8000): Promise<{ url
       headers: {
         "user-agent": USER_AGENT,
         accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
-        "accept-language": "es-ES,es;q=0.9,en;q=0.8",
+        "accept-language": "nl-NL,nl;q=0.9,en;q=0.8",
         "upgrade-insecure-requests": "1",
         "sec-fetch-dest": "document",
         "sec-fetch-mode": "navigate",

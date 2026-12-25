@@ -1,6 +1,5 @@
-import type { Dict } from "./es";
 
-export const nl: Dict = {
+export const nl = {
   meta: {
     title: "Klerk AI — een AI-assistent voor je website waar klanten tegen kunnen praten",
     description:
@@ -317,3 +316,5 @@ export const nl: Dict = {
     },
   },
 };
+
+export type Dict = typeof nl;

@@ -1,5 +1,4 @@
-import type { Dict } from "./es";
-import { nl } from "./nl";
+import { nl, type Dict } from "./nl";
 
 export const locales = ["nl"] as const;
 export type Locale = (typeof locales)[number];
