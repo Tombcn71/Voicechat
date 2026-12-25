@@ -24,9 +24,7 @@ export function Footer({ t, lang }: { t: Dict; lang: Locale }) {
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:px-6">
         <div className="flex flex-col items-center gap-1 sm:items-start">
         <span className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground">
-            <span className="flex size-6 items-center justify-center rounded-md bg-brand-glow text-white">
-              <MessageCircle className="size-3" />
-            </span>
+            <MessageCircle className="size-5 fill-brand-glow text-brand-glow" />
             Klerk AI
           </span>
           <p>{t.footer.tagline}</p>

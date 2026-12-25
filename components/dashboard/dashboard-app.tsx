@@ -78,9 +78,7 @@ export function DashboardApp({ data }: { data: SectorData }) {
         <Sidebar>
           <SidebarHeader className="gap-3 p-4">
             <Link href="/" className="flex items-center gap-2 font-semibold">
-              <span className="flex size-8 items-center justify-center rounded-lg bg-brand text-white">
-                <MessageCircle className="size-4" />
-              </span>
+              <MessageCircle className="size-7 fill-brand-glow text-brand-glow" />
               Klerk AI
             </Link>
             <div className="rounded-lg bg-muted/60 p-3 text-sm">

@@ -13,9 +13,7 @@ export function Navbar({ t, lang, path = "" }: { t: Dict; lang: Locale; path?: s
     <header className="sticky top-0 z-50 border-b bg-background/80 backdrop-blur-lg">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Link href={`/${lang}`} className="flex items-center gap-2 text-xl font-bold tracking-tight sm:gap-2.5 sm:text-2xl">
-          <span className="flex size-6 items-center justify-center rounded-md bg-brand-glow text-white sm:size-7 sm:rounded-lg">
-            <MessageCircle className="size-3.5 sm:size-4" />
-          </span>
+          <MessageCircle className="size-6 fill-brand-glow text-brand-glow sm:size-7" />
           Klerk AI
         </Link>
         <nav className="hidden items-center gap-5 text-sm text-muted-foreground md:flex xl:gap-8">
