@@ -1,4 +1,4 @@
-import { ArrowRight, MessageCircle } from "lucide-react";
+import { ArrowRight, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import type { Dict, Locale } from "@/lib/i18n";
@@ -24,7 +24,7 @@ export function Footer({ t, lang }: { t: Dict; lang: Locale }) {
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:px-6">
         <div className="flex flex-col items-center gap-1 sm:items-start">
         <span className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground">
-            <MessageCircle className="size-5 fill-brand-glow text-brand-glow" />
+            <MessageSquare className="size-5 text-brand-glow" strokeWidth={2.25} />
             Klerk AI
           </span>
           <p>{t.footer.tagline}</p>

@@ -1,6 +1,6 @@
 import { sectorMenu } from "@/lib/i18n/sectors";
 import Link from "next/link";
-import { ChevronDown, Globe, MessageCircle } from "lucide-react";
+import { ChevronDown, Globe, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { localeLabels, locales, type Dict, type Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -13,7 +13,7 @@ export function Navbar({ t, lang, path = "" }: { t: Dict; lang: Locale; path?: s
     <header className="sticky top-0 z-50 border-b bg-background/80 backdrop-blur-lg">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Link href={`/${lang}`} className="flex items-center gap-2 text-xl font-bold tracking-tight sm:gap-2.5 sm:text-2xl">
-          <MessageCircle className="size-6 fill-brand-glow text-brand-glow sm:size-7" />
+          <MessageSquare className="size-6 text-brand-glow sm:size-7" strokeWidth={2.25} />
           Klerk AI
         </Link>
         <nav className="hidden items-center gap-5 text-sm text-muted-foreground md:flex xl:gap-8">
