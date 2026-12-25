@@ -2,7 +2,7 @@ import type { Dict } from "./es";
 
 export const nl: Dict = {
   meta: {
-    title: "Voicechat — een AI-assistent voor je website waar klanten tegen kunnen praten",
+    title: "Klerk AI — een AI-assistent voor je website waar klanten tegen kunnen praten",
     description:
       "Zet een slimme AI-assistent op je website. Klanten typen of praten gewoon — en hij boekt afspraken, maakt offertes en stuurt leads door naar je CRM.",
   },
@@ -28,8 +28,8 @@ export const nl: Dict = {
   },
   widget: {
     title: "De slimme AI-assistent",
-    subtitle: "van Voicechat · Vraag maar raak",
-    greeting: "Hoi! Ik ben de assistent van Voicechat. Waarmee kan ik helpen?",
+    subtitle: "van Klerk AI · Vraag maar raak",
+    greeting: "Hoi! Ik ben de assistent van Klerk AI. Waarmee kan ik helpen?",
     pill: "Hulp nodig?",
     placeholder: "Typ of tik op de microfoon…",
     listening: "Ik luister…",
@@ -168,12 +168,12 @@ export const nl: Dict = {
   },
   footer: {
     tagline: "AI-assistent voor je website, waar klanten tegen kunnen praten.",
-    rights: "© 2026 Voicechat. Alle rechten voorbehouden.",
+    rights: "© 2026 Klerk AI. Alle rechten voorbehouden.",
     links: ["Privacy", "Voorwaarden", "Contact"],
   },
   demo: {
     meta: {
-      title: "Probeer Voicechat met je website — direct een demo",
+      title: "Probeer Klerk AI met je website — direct een demo",
       description: "Plak het adres van je website en krijg meteen een AI-assistent die je bedrijf al kent.",
     },
     badge: "Live demo",
@@ -207,47 +207,47 @@ export const nl: Dict = {
   },
   sectors: {
     label: "Sectoren",
-    items: [{ slug: "gestorias", name: "Gestorías", description: "Voor Spaanse administratie- en belastingadviesbureaus" }],
+    items: [{ slug: "gestorias", name: "Administratiekantoren", description: "Voor administratie- en belastingadviesbureaus" }],
   },
   gestoria: {
     meta: {
-      title: "Voicechat voor gestorías — beantwoord klanten direct, ook 's nachts",
+      title: "Klerk AI voor administratiekantoren — beantwoord klanten direct, in hun eigen taal",
       description:
-        "Een AI-assistent voor je gestoría: hij beantwoordt vragen over termijnen en papierwerk, plant afspraken in en vangt nieuwe klanten op, de klok rond.",
+        "Een AI-assistent voor je administratiekantoor: hij noemt je pakketten en prijzen, beantwoordt vragen in elke taal, plant kennismakingen in en vangt nieuwe klanten op, dag en nacht.",
     },
-    badge: "Gestorías",
+    badge: "Administratiekantoren",
     titleA: "Je klanten krijgen direct antwoord.",
-    titleB: "Ook om 22:00.",
-    body: "Klanten zoeken informatie 's avonds, 's nachts en in het weekend. Als je niet antwoordt, schrijven ze naar de volgende gestoría. Met Voicechat beantwoord je elke vraag, plan je afspraken in en vang je contacten op, dag en nacht.",
+    titleB: "Ook om 22:00, in hun eigen taal.",
+    body: "Ondernemers zoeken een administratiekantoor 's avonds en in het weekend. Als je niet antwoordt, vragen ze het aan het volgende kantoor. Met Klerk AI noemt je assistent je pakketten en prijzen, beantwoordt hij vragen in het Nederlands, Turks, Pools of een andere taal, en plant hij een kennismaking in.",
     primary: "14 dagen gratis proberen",
     secondary: "Praat met de assistent",
     bullets: ["Geen creditcard nodig", "Live in 30 minuten", "Altijd opzegbaar"],
     chat: {
       title: "De slimme AI-assistent",
-      subtitle: "van je gestoría · Vraag maar raak",
-      greeting: "Hoi! Ik ben de assistent van de gestoría. Waarmee kan ik helpen?",
-      quickReplies: ["Inschrijving als zzp'er", "Afspraak maken", "Documenten voor de btw", "Offerte aanvragen"],
+      subtitle: "van je administratiekantoor · Vraag me wat je wilt",
+      greeting: "Hoi! Ik ben de assistent van het kantoor. Waarmee kan ik helpen?",
+      quickReplies: ["Wat kost een pakket?", "Starten als zzp'er", "Btw-aangifte", "Plan een kennismaking"],
       placeholder: "Typ of tik op de microfoon…",
       conversations: [
         {
-          question: "Ik wil me inschrijven als zelfstandige. Kunnen jullie helpen?",
-          answer: "Natuurlijk. Vertel me wat je doet, dan maak ik meteen je offerte voor de inschrijving.",
-          result: "Offerte gemaakt",
+          question: "Wat kost het als zzp'er om mijn boekhouding bij jullie te laten doen?",
+          answer: "Dat hangt af van je bedrijfsvorm. Voor een eenmanszaak starten de pakketten vanaf € 89 per maand. Wat voor onderneming heb je?",
+          result: "Pakketprijs gegeven",
         },
         {
-          question: "Ik heb een afspraak nodig om mijn belastingaangifte te bespreken.",
-          answer: "Geen probleem. Ik heb donderdag plek om 10:00 of om 12:30. Wat past je beter?",
-          result: "Afspraak ingepland",
+          question: "Ik wil beginnen als zelfstandige. Kunnen jullie helpen?",
+          answer: "Zeker. We regelen de inschrijving en je administratie. Op welke dag wil je kennismaken, dan plan ik het in?",
+          result: "Kennismaking ingepland",
         },
         {
-          question: "Welke documenten heb ik nodig voor de btw van dit kwartaal?",
-          answer: "De verstuurde en ontvangen facturen van dit kwartaal en je bankafschriften. Je kunt ze hier sturen, dan geef ik ze door aan je adviseur.",
-          result: "Vraag opgelost",
+          question: "Merhaba, vergi beyannamemi yapabilir misiniz?",
+          answer: "Evet, elbette. Belastingaangifte kunnen we doen. Hangi tür şirketiniz var: eenmanszaak, VOF of BV?",
+          result: "Vraag beantwoord in het Turks",
         },
         {
-          question: "Kunnen jullie de boekhouding van mijn bedrijf doen?",
-          answer: "Ja. Vertel me wat het bedrijf doet en hoeveel facturen je per maand hebt, dan maak ik een offerte op maat.",
-          result: "Contact naar CRM gestuurd",
+          question: "Kunnen jullie ook de salarisadministratie doen?",
+          answer: "Ja. Hoeveel medewerkers heb je? Dan noem ik de prijs per loonstrook.",
+          result: "Aanvraag voor offerte",
         },
       ],
     },
@@ -255,59 +255,59 @@ export const nl: Dict = {
       title: "Herken je dit?",
       items: [
         {
-          title: "Klanten die buiten kantooruren wegvallen",
-          text: "Iemand wil zich om 21:30 inschrijven als zelfstandige en heeft een vraag. Niemand antwoordt. De volgende dag heeft hij al een andere gestoría geschreven.",
+          title: "Aanvragen die buiten kantooruren wegvallen",
+          text: "Een starter zoekt om 21:30 een administratiekantoor en heeft een vraag. Niemand antwoordt. De volgende ochtend heeft hij al contact met een ander kantoor.",
         },
         {
-          title: "Uren kwijt aan dezelfde vragen",
-          text: "Btw-termijnen, documenten voor de aangifte, bijdragen voor zelfstandigen: je team beantwoordt dezelfde dingen tientallen keren per week. Tijd die naar adviseren zou moeten gaan.",
+          title: "Dezelfde vragen, elke dag",
+          text: "Wat kost een pakket, wat zit erin, hoe lang zit ik vast, kunnen jullie mijn btw doen. Je team beantwoordt dezelfde dingen tientallen keren per week.",
         },
         {
-          title: "Vragen stapelen zich op in het drukke seizoen",
-          text: "In de aangifteperiode of bij kwartaalafsluitingen kom je handen tekort. Terwijl je de ene klant helpt, wacht een ander op antwoord, haakt af en gaat naar een andere gestoría.",
+          title: "Klanten die je taal niet spreken",
+          text: "Veel ondernemers voelen zich het prettigst in hun eigen taal. Een Turkse of Poolse ondernemer die geen antwoord in zijn taal krijgt, zoekt verder.",
         },
       ],
     },
     solution: {
-      title: "Zo lost Voicechat het op",
+      title: "Zo lost Klerk AI het op",
       items: [
         {
-          title: "Klanten werven, dag en nacht",
-          text: "De assistent ontvangt elke bezoeker op elk moment, beantwoordt de vraag en noteert de gegevens, zodat je team kan terugbellen. Jij rust, hij werkt.",
+          title: "Kent je pakketten en prijzen",
+          text: "De assistent leest je website en noemt de prijs per pakket en per bedrijfsvorm, zoals eenmanszaak, VOF of BV. Jij hoeft niets in te vullen.",
         },
         {
-          title: "Afspraken automatisch ingepland",
-          text: "Hij kijkt in je agenda, stelt echt vrije momenten voor en boekt de afspraak direct. Geen mailverkeer meer om een moment te vinden.",
+          title: "Spreekt de taal van je klant",
+          text: "Hij antwoordt in het Nederlands, Turks, Pools of een andere taal, op basis van wat de ondernemer schrijft of zegt.",
         },
         {
-          title: "Direct antwoord op veelgestelde vragen",
-          text: "Termijnen, documenten, procedures, openingstijden: hij antwoordt met de informatie van jouw gestoría. Je team houdt het advies over dat er echt toe doet.",
+          title: "Kennismakingen en aanvragen, dag en nacht",
+          text: "Hij plant een kennismaking in of neemt een aanvraag op, en jij krijgt direct een mail met naam, telefoonnummer en wat de ondernemer zoekt.",
         },
       ],
     },
     faq: {
       eyebrow: "Veelgestelde vragen",
-      title: "Vragen van gestorías",
+      title: "Vragen van administratiekantoren",
       items: [
         {
-          q: "Kan hij vragen over de diensten van mijn gestoría beantwoorden?",
-          a: "Ja. Hij leest je website uit en leert je diensten kennen, en je kunt je eigen documenten, tarieven en voorwaarden toevoegen. Weet hij iets niet, dan zegt hij dat eerlijk en noteert hij de gegevens zodat je team kan antwoorden.",
+          q: "Weet hij mijn pakketten en prijzen?",
+          a: "Ja. Hij leest je website uit, inclusief je tarieven en pakketten. Staat er iets niet of verkeerd, dan kun je het in je dashboard aanvullen.",
         },
         {
-          q: "Hoe plant hij afspraken in?",
-          a: "Hij koppelt aan je agenda en ziet je beschikbaarheid. De klant kiest een moment dat jullie allebei schikt, zonder tussenkomst van je team.",
+          q: "Kan hij ook andere talen?",
+          a: "Ja. Hij antwoordt in de taal waarin de ondernemer schrijft, zoals Turks of Pools.",
         },
         {
-          q: "Is het geschikt voor een kleine gestoría?",
-          a: "Ja. Juist kleine gestorías hebben er het meeste aan: je bent bereikbaar als een groot kantoor zonder iemand aan te nemen. Live in 30 minuten.",
+          q: "Wat gebeurt er met een aanvraag?",
+          a: "Je krijgt direct een mail met de gegevens van de ondernemer en wat hij vroeg, en je ziet het ook in je dashboard.",
         },
         {
           q: "Hoe zet ik het op mijn website?",
-          a: "Met één regel code die je op je site plakt, of met een plugin. Geen technische kennis nodig.",
+          a: "Met één regel code die je op je site plakt, of met een plug-in voor WordPress. Geen technische kennis nodig.",
         },
         {
           q: "Hoe zit het met gegevensbescherming?",
-          a: "Gegevens worden op servers in de EU opgeslagen en alleen gebruikt om namens je gestoría te antwoorden, nooit om openbare modellen te trainen.",
+          a: "Gegevens staan op servers in de EU en worden alleen gebruikt om namens jouw kantoor te antwoorden, nooit om openbare modellen te trainen.",
         },
       ],
     },

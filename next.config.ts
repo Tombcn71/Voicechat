@@ -18,10 +18,10 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     // Short share links: /d/abc123 -> the demo page (language comes from the stored demo)
-    return [{ source: "/d/:id", destination: "/es/d/:id" }];
+    return [{ source: "/d/:id", destination: "/nl/d/:id" }];
   },
   async redirects() {
-    return [{ source: "/", destination: "/es", permanent: false }];
+    return [{ source: "/", destination: "/nl", permanent: false }];
   },
 };
 
