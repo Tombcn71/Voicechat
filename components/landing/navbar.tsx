@@ -6,7 +6,7 @@ import { localeLabels, locales, type Dict, type Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export function Navbar({ t, lang, path = "" }: { t: Dict; lang: Locale; path?: string }) {
-  const [before, after] = [t.nav.links.slice(0, 3), t.nav.links.slice(3)];
+  const [before, after] = [t.nav.links.slice(0, 2), t.nav.links.slice(2)];
   const linkClass = "whitespace-nowrap transition-colors hover:text-foreground";
 
   return (

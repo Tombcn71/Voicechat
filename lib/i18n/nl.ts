@@ -9,7 +9,6 @@ export const nl: Dict = {
   nav: {
     links: [
       { href: "#workflow", label: "Functies" },
-      { href: "#voice", label: "Spraak" },
       { href: "#dashboard", label: "Dashboard" },
       { href: "#faq", label: "Vragen" },
     ],
