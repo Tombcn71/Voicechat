@@ -22,7 +22,7 @@ const nextConfig: NextConfig = {
       { source: "/d/:id", destination: "/nl/d/:id" },
       // Dutch is the default language and has no /nl in its address.
       { source: "/", destination: "/nl" },
-      { source: "/:path((?!en(?:/|$)|nl(?:/|$)|api/|_next/|d/|.*\\.[a-z0-9]+$).+)", destination: "/nl/:path" },
+      { source: "/:path((?!en(?:/|$|\\.)|nl(?:/|$|\\.)|api/|_next/|d/).+)", destination: "/nl/:path" },
     ];
   },
   async redirects() {
