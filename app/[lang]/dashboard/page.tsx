@@ -1,16 +1,12 @@
-import { Suspense } from "react";
-import { redirect } from "next/navigation";
+import type { Metadata } from "next";
+import { Page } from "@/components/design/pages/dashboard-index";
 
-async function Index({ params }: { params: PageProps<"/[lang]/dashboard">["params"] }) {
-  const { lang } = await params;
-  redirect(`/${lang}/dashboard/administratie`);
-  return null;
-}
+export const metadata: Metadata = {
+  title: "Overzicht — Klerk AI",
+  description: "Klikbaar ontwerp van de Klerk AI werkruimte: overzicht.",
+  robots: { index: false, follow: false },
+};
 
-export default function DashboardIndex({ params }: PageProps<"/[lang]/dashboard">) {
-  return (
-    <Suspense>
-      <Index params={params} />
-    </Suspense>
-  );
+export default function DashboardIndexPage() {
+  return <Page />;
 }

@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Inter } from "next/font/google";
+import { DM_Sans, Inter, Instrument_Serif } from "next/font/google";
 import "../globals.css";
+import "@/components/home/home.css";
 import { getDictionary, hasLocale, locales } from "@/lib/i18n";
 
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
 });
+
+const dmSans = DM_Sans({ variable: "--font-dm", subsets: ["latin"] });
+const instrumentSerif = Instrument_Serif({ variable: "--font-serif", subsets: ["latin"], weight: "400" });
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
@@ -24,7 +28,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   if (!hasLocale(lang)) notFound();
 
   return (
-    <html lang={lang} className={`${inter.variable} h-full antialiased`}>
+    <html lang={lang} className={`${inter.variable} ${dmSans.variable} ${instrumentSerif.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

@@ -32,7 +32,7 @@ export function Navbar({ t, lang, path = "" }: { t: Dict; lang: Locale; path?: s
                 {sectorMenu[lang].map((s) => (
                   <Link
                     key={s.slug}
-                    href={`/${lang}/sectores/${s.slug}`}
+                    href={`/${lang}/sectoren/${s.slug}`}
                     className="block rounded-lg px-3 py-2.5 hover:bg-brand-soft"
                   >
                     <span className="block text-sm font-medium text-foreground">{s.name}</span>

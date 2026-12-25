@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { CheckCircle2, Mic, SendHorizontal, Sparkles, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { homeCopy } from "@/lib/i18n/home";
 import { speechLocales, type Dict, type Locale } from "@/lib/i18n";
 import { VoiceBars } from "./voice-bars";
 import { Waveform } from "./waveform";
@@ -35,7 +36,6 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
   const [open, setOpen] = useState(false);
   // First time the chat opens, the mic pulses softly (a few seconds) so people notice they can talk.
   const [micHint, setMicHint] = useState<"idle" | "on" | "done">("idle");
-  const [dismissed, setDismissed] = useState(false);
   const [mobileSuggest, setMobileSuggest] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [thinking, setThinking] = useState(false);
@@ -90,15 +90,18 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
     bottomRef.current?.scrollIntoView({ block: "end" });
   }, [messages, thinking, chars, open]);
 
-  // Everything Klerk AI's assistant may talk about, built from the page's own content.
+  // Everything Klerk AI's assistant may talk about: the copy of the page itself.
   function knowledge() {
+    const c = homeCopy[lang];
     const parts = [
-      `Klerk AI: ${t.hero.titleA} ${t.hero.titleB}. ${t.hero.body}`,
-      `${t.workflow.title} ${t.workflow.tasks.join("; ")}.`,
-      `${t.voice.title} ${t.voice.body} ${t.voice.points.map((p) => `${p.title}: ${p.text}`).join(" ")}`,
-      `${t.how.title}: ${t.how.steps.map((s) => `${s.title} - ${s.description}`).join(" ")}`,
-      t.dashboard.description,
-      ...t.faq.items.map((f) => `${f.q} ${f.a}`),
+      `Klerk AI: ${c.hero.titleA} ${c.hero.titleB} ${c.hero.titleC} ${c.hero.body}`,
+      ...c.features.cards.map((f) => `${f.titleA} ${f.titleB} ${f.body}`),
+      `${c.how.titleA} ${c.how.titleB}: ${c.how.steps.map((s) => `${s.title} - ${s.body}`).join(" ")}`,
+      `${c.dashboard.titleA} ${c.dashboard.titleB} ${c.dashboard.body}`,
+      ...c.sectors.items.map((s) => `${s.name}: ${s.title} ${s.body} ${s.examples.join("; ")}.`),
+      ...c.faq.items.map((f) => `${f.q} ${f.a}`),
+      "Klerk werkt voor elk bedrijf met een website, bijvoorbeeld administratiekantoren, adviesbureaus, opleidingsinstituten, makelaars en installateurs.",
+      "Bezoekers typen in hun eigen taal, bijvoorbeeld Nederlands, Engels, Turks of Pools, en krijgen antwoord in diezelfde taal. Praten (spraak) werkt in de taal van de website.",
     ];
     return parts.join("\n").slice(0, 9000);
   }
@@ -203,31 +206,27 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
   }
 
   const busy = thinking || Boolean(pending);
-  const showSuggestions = !open && !dismissed;
+  const showSuggestions = !open && mobileSuggest;
 
   return (
     <>
       {showSuggestions && (
         <div
           className={cn(
-            "fixed bottom-20 left-1/2 z-40 -translate-x-1/2 flex-col items-center gap-2.5 md:bottom-32 md:left-5 md:translate-x-0 md:items-start",
-            mobileSuggest ? "flex" : "hidden md:flex",
+            "fixed bottom-20 left-1/2 z-40 flex -translate-x-1/2 flex-col items-center gap-2.5 md:right-5 md:bottom-32 md:left-auto md:translate-x-0 md:items-end",
           )}
         >
           {w.items.map((item: Item) => (
             <button
               key={item.question}
               onClick={() => openChat(item.question)}
-              className="animate-in fade-in slide-in-from-bottom-2 w-[min(20rem,calc(100vw-2rem))] rounded-2xl bg-white px-5 py-3 text-left md:w-72 text-[0.95rem] text-ink shadow-sm ring-1 ring-black/5 transition-colors hover:bg-brand-glow/30"
+              className="animate-in fade-in slide-in-from-bottom-2 w-[min(20rem,calc(100vw-2rem))] rounded-2xl bg-white px-5 py-3 text-left md:w-72 text-[0.95rem] text-ink shadow-sm ring-1 ring-black/5 transition-colors hover:bg-brand-soft"
             >
               {item.question}
             </button>
           ))}
           <button
-            onClick={() => {
-              setDismissed(true);
-              setMobileSuggest(false);
-            }}
+            onClick={() => setMobileSuggest(false)}
             aria-label={w.close}
             className="flex size-8 items-center justify-center rounded-full bg-white text-ink/70 shadow-sm ring-1 ring-black/5 hover:text-ink"
           >
@@ -239,15 +238,19 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
       {!open && (
         <>
           <button
-            onClick={() => openChat()}
+            onClick={() => setMobileSuggest((v) => !v)}
             aria-label={w.open}
-            className="fixed bottom-5 left-5 z-40 hidden size-20 items-center justify-center rounded-3xl bg-brand-glow text-white shadow-xl shadow-brand/30 transition hover:scale-105 md:flex"
+            aria-expanded={mobileSuggest}
+            className={cn(
+              "fixed bottom-5 right-5 z-40 hidden size-20 items-center justify-center rounded-3xl bg-primary text-primary-foreground shadow-xl shadow-brand/30 transition hover:scale-105 md:flex",
+              !mobileSuggest && "animate-wiggle motion-reduce:animate-none",
+            )}
           >
             <VoiceBars className="h-9" />
           </button>
           <button
             onClick={() => setMobileSuggest((v) => !v)}
-            className="fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-2.5 overflow-hidden rounded-full bg-brand-glow px-6 py-3.5 font-semibold whitespace-nowrap text-white shadow-lg md:hidden"
+            className="fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-2.5 overflow-hidden rounded-full bg-primary px-6 py-3.5 font-semibold whitespace-nowrap text-primary-foreground shadow-lg md:hidden"
           >
             <span
               aria-hidden
@@ -260,8 +263,8 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
       )}
 
       {open && (
-        <div className="fixed inset-x-3 bottom-3 z-50 flex h-[75dvh] flex-col overflow-hidden rounded-3xl border bg-card text-card-foreground shadow-2xl shadow-black/20 md:inset-x-auto md:bottom-4 md:left-4 md:h-[34rem] md:w-96">
-          <div className="relative flex items-center gap-4 overflow-hidden bg-linear-to-r from-brand to-brand-glow px-5 py-4 text-white">
+        <div className="fixed inset-x-3 bottom-3 z-50 flex h-[75dvh] flex-col overflow-hidden rounded-3xl border bg-card text-card-foreground shadow-2xl shadow-black/20 md:inset-x-auto md:bottom-4 md:right-4 md:h-[34rem] md:w-96">
+          <div className="relative flex items-center gap-4 overflow-hidden bg-primary px-5 py-4 text-primary-foreground">
             <span
               aria-hidden
               className="pointer-events-none absolute inset-y-0 left-0 w-1/4 animate-shimmer bg-linear-to-r from-transparent via-white/25 to-transparent motion-reduce:hidden"

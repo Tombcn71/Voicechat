@@ -47,11 +47,11 @@ function build(base: Page, s: Spec): Page {
   };
 }
 
-export type SectorSlug = "gestorias" | "inmobiliarias" | "formacion" | "instaladores";
-export const sectorSlugs: SectorSlug[] = ["gestorias", "inmobiliarias", "formacion", "instaladores"];
+export type SectorSlug = "administratiekantoren" | "makelaars" | "opleidingsinstituten" | "installateurs";
+export const sectorSlugs: SectorSlug[] = ["administratiekantoren", "makelaars", "opleidingsinstituten", "installateurs"];
 
-const nl: Record<Exclude<SectorSlug, "gestorias">, Spec> = {
-  inmobiliarias: {
+const nl: Record<Exclude<SectorSlug, "administratiekantoren">, Spec> = {
+  makelaars: {
     title: "Klerk AI voor makelaars — beantwoord elke gegadigde direct",
     desc: "Een AI-assistent voor je makelaarskantoor: kent je woningen, beantwoordt vragen, plant bezichtigingen en vangt verkopers op, ook 's avonds.",
     badge: "Makelaars",
@@ -87,7 +87,7 @@ const nl: Record<Exclude<SectorSlug, "gestorias">, Spec> = {
     ],
     ctaTitle: "Laat je assistent de gegadigden opvangen terwijl jij huizen laat zien",
   },
-  formacion: {
+  opleidingsinstituten: {
     title: "Klerk AI voor business schools en trainingsinstituten — beantwoord bedrijven en professionals direct",
     desc: "Een AI-assistent voor je business school of trainingsinstituut: beantwoordt vragen over programma's, data, kosten en incompany trainingen en neemt aanvragen aan.",
     badge: "Professionele opleidingen",
@@ -123,7 +123,7 @@ const nl: Record<Exclude<SectorSlug, "gestorias">, Spec> = {
     ],
     ctaTitle: "Laat je assistent bedrijven en professionals opvangen terwijl jij opleidt",
   },
-  instaladores: {
+  installateurs: {
     title: "Klerk AI voor installateurs — direct een prijs, storingen met alle gegevens",
     desc: "Een AI-assistent voor je installatiebedrijf: geeft een indicatieprijs, vangt storingen met spoed op en plant afspraken.",
     badge: "Installateurs",
@@ -161,8 +161,8 @@ const nl: Record<Exclude<SectorSlug, "gestorias">, Spec> = {
   },
 };
 
-const en: Record<Exclude<SectorSlug, "gestorias">, Spec> = {
-  inmobiliarias: {
+const en: Record<Exclude<SectorSlug, "administratiekantoren">, Spec> = {
+  makelaars: {
     title: "Klerk AI for estate agents — answer every buyer instantly",
     desc: "An AI assistant for your agency: it knows your listings, answers questions, books viewings and captures sellers, even at night.",
     badge: "Estate agents",
@@ -198,7 +198,7 @@ const en: Record<Exclude<SectorSlug, "gestorias">, Spec> = {
     ],
     ctaTitle: "Let your assistant welcome buyers while you show homes",
   },
-  formacion: {
+  opleidingsinstituten: {
     title: "Klerk AI for business schools and training providers — answer companies and professionals instantly",
     desc: "An AI assistant for your business school or training provider: it answers questions on programmes, dates, fees and in-company training and takes enquiries.",
     badge: "Professional training",
@@ -234,7 +234,7 @@ const en: Record<Exclude<SectorSlug, "gestorias">, Spec> = {
     ],
     ctaTitle: "Let your assistant welcome companies and professionals while you train",
   },
-  instaladores: {
+  installateurs: {
     title: "Klerk AI for installers — instant prices, breakdowns with all the details",
     desc: "An AI assistant for your installation company: it gives indicative prices, takes urgent breakdowns and books visits.",
     badge: "Installers",
@@ -272,16 +272,16 @@ const en: Record<Exclude<SectorSlug, "gestorias">, Spec> = {
   },
 };
 
-const specs: Record<Locale, Record<Exclude<SectorSlug, "gestorias">, Spec>> = { nl, en };
+const specs: Record<Locale, Record<Exclude<SectorSlug, "administratiekantoren">, Spec>> = { nl, en };
 
 export function getSectorPage(lang: Locale, slug: SectorSlug): Page {
   const base = getDictionary(lang).gestoria;
-  if (slug === "gestorias") return base;
+  if (slug === "administratiekantoren") return base;
   return build(base, specs[lang][slug]);
 }
 
 /** Menu entries for the Sectors dropdown. */
 export const sectorMenu: Record<Locale, { slug: SectorSlug; name: string; description: string }[]> = {
-  nl: [{ slug: "gestorias", name: "Administratiekantoren", description: "Voor administratie- en belastingadviesbureaus" }],
-  en: [{ slug: "gestorias", name: "Administration firms", description: "For administration and tax advisory firms" }],
+  nl: [{ slug: "administratiekantoren", name: "Administratiekantoren", description: "Voor administratie- en belastingadviesbureaus" }],
+  en: [{ slug: "administratiekantoren", name: "Administration firms", description: "For administration and tax advisory firms" }],
 };

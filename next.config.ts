@@ -21,7 +21,27 @@ const nextConfig: NextConfig = {
     return [{ source: "/d/:id", destination: "/nl/d/:id" }];
   },
   async redirects() {
-    return [{ source: "/", destination: "/nl", permanent: false }];
+    const sectors = ["administratiekantoren", "adviesbureaus", "opleidingsinstituten"];
+    const old: Record<string, string> = {
+      gestorias: "administratiekantoren",
+      inmobiliarias: "adviesbureaus",
+      formacion: "opleidingsinstituten",
+      instaladores: "adviesbureaus",
+      makelaars: "adviesbureaus",
+      installateurs: "adviesbureaus",
+      ...Object.fromEntries(sectors.map((s) => [s, s])),
+    };
+    return [
+      { source: "/", destination: "/nl", permanent: false },
+      // Old page addresses keep working (/sectores/ and /sectoren/ both go to the design's page names).
+      ...["sectores", "sectoren"].flatMap((dir) =>
+        Object.entries(old).map(([from, to]) => ({
+          source: `/:lang/${dir}/${from}`,
+          destination: `/:lang/${to}`,
+          permanent: true,
+        })),
+      ),
+    ];
   },
 };
 

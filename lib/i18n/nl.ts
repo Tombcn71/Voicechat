@@ -26,7 +26,7 @@ export const nl = {
   },
   widget: {
     title: "De slimme AI-assistent",
-    subtitle: "van Klerk AI · Vraag maar raak",
+    subtitle: "Antwoordt direct, plant afspraken, vangt nieuwe klanten op",
     greeting: "Hoi! Ik ben de assistent van Klerk AI. Waarmee kan ik helpen?",
     pill: "Hulp nodig?",
     placeholder: "Typ of tik op de microfoon…",
@@ -39,24 +39,28 @@ export const nl = {
       "Dit is een demo, dus ik antwoord hier met vaste voorbeelden. Op jouw website antwoordt de assistent op alles wat op je site staat. Wil je een demo met je eigen informatie?",
     items: [
       {
-        question: "Wat kunnen klanten doen?",
-        answer: "Je klant kan offertes aanvragen, afspraken maken, informatie opvragen en bestellen — gewoon in de chat, getypt of gesproken.",
+        question: "Wat doet Klerk voor mijn bedrijf?",
+        answer:
+          "Klerk beantwoordt de vragen van je websitebezoekers, ook 's avonds en in het weekend, en helpt ze verder met een afspraak, een offerte of een eerste kennismaking. Jij houdt de regie.",
         result: "Vraag beantwoord",
       },
       {
-        question: "Offerte aanvragen?",
-        answer: "Ja! Ik vraag naar de wensen, reken de prijs uit en stuur de offerte meteen naar je klant.",
-        result: "Offerte gemaakt",
+        question: "Hoe werkt het?",
+        answer:
+          "Je geeft het adres van je website. Klerk leest je site, leert je bedrijf kennen en neemt je kleuren en toon over. Daarna staat hij op je website en kunnen bezoekers meteen typen of praten.",
+        result: "Uitleg gegeven",
       },
       {
-        question: "Afspraak maken?",
-        answer: "Dat kan ook. Ik kijk in jouw agenda, stel een vrij moment voor en boek het direct in.",
-        result: "Afspraak ingepland",
+        question: "Kan ik het eerst proberen?",
+        answer:
+          "Zeker. Vul bovenaan je website-adres in en je ziet binnen een minuut hoe Klerk op je eigen website werkt. Zonder account.",
+        result: "Demo klaar om te proberen",
       },
       {
-        question: "Demo aanvragen",
-        answer: "Zeker! Geef me je website, dan maak ik een demo met jouw eigen informatie. Wat is je e-mailadres?",
-        result: "Demo aangevraagd",
+        question: "Wat kost het?",
+        answer:
+          "Er is een pakket voor elke grootte, van je eerste slimme assistent tot meerdere assistenten voor je team. Je vindt ze onder Prijzen. Wil je eerst zien hoe het eruitziet? Probeer de demo met je eigen website.",
+        result: "Pakketten uitgelegd",
       },
     ],
   },
@@ -205,7 +209,7 @@ export const nl = {
   },
   sectors: {
     label: "Sectoren",
-    items: [{ slug: "gestorias", name: "Administratiekantoren", description: "Voor administratie- en belastingadviesbureaus" }],
+    items: [{ slug: "administratiekantoren", name: "Administratiekantoren", description: "Voor administratie- en belastingadviesbureaus" }],
   },
   gestoria: {
     meta: {

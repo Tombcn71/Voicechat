@@ -32,7 +32,7 @@ export function Footer({ t, lang }: { t: Dict; lang: Locale }) {
         <p>{t.footer.rights}</p>
         <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
           {t.sectors.items.map((s) => (
-            <Link key={s.slug} href={`/${lang}/sectores/${s.slug}`} className="hover:text-foreground">
+            <Link key={s.slug} href={`/${lang}/sectoren/${s.slug}`} className="hover:text-foreground">
               {s.name}
             </Link>
           ))}

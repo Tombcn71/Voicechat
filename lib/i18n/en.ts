@@ -27,7 +27,7 @@ export const en: Dict = {
   },
   widget: {
     title: "The smart AI assistant",
-    subtitle: "of Klerk AI · Ask me anything",
+    subtitle: "Answers instantly, books appointments, wins new clients",
     greeting:
       "Hi! I'm the Klerk AI assistant. How can I help?",
     pill: "Need help?",
@@ -41,24 +41,28 @@ export const en: Dict = {
       "This is a demo, so I answer with set examples here. On your website the assistant answers anything that's on your site. Want a demo with your own information?",
     items: [
       {
-        question: "What can customers do?",
-        answer: "Your customer can request quotes, book appointments, ask for information and place orders — right in the chat, typed or spoken.",
+        question: "What does Klerk do for my business?",
+        answer:
+          "Klerk answers the questions of your website visitors, also in the evening and at weekends, and helps them forward with an appointment, a quote or a first introduction. You stay in control.",
         result: "Question answered",
       },
       {
-        question: "Request a quote?",
-        answer: "Yes! I ask about their needs, calculate the price and send the quote straight to your customer.",
-        result: "Quote created",
+        question: "How does it work?",
+        answer:
+          "You give the address of your website. Klerk reads your site, gets to know your business and adopts your colours and tone. Then it sits on your website and visitors can type or speak right away.",
+        result: "Explained",
       },
       {
-        question: "Book an appointment?",
-        answer: "That works too. I check your calendar, suggest a free slot and book it right away.",
-        result: "Appointment booked",
+        question: "Can I try it first?",
+        answer:
+          "Of course. Enter your website address at the top and within a minute you see how Klerk works on your own website. No account needed.",
+        result: "Demo ready to try",
       },
       {
-        question: "Request a demo",
-        answer: "Of course! Give me your website and I'll build a demo with your own information. What's your email address?",
-        result: "Demo requested",
+        question: "What does it cost?",
+        answer:
+          "There is a plan for every size, from your first smart assistant to several assistants for your team. You'll find them under Pricing. Want to see it first? Try the demo with your own website.",
+        result: "Plans explained",
       },
     ],
   },
@@ -207,7 +211,7 @@ export const en: Dict = {
   },
   sectors: {
     label: "Sectors",
-    items: [{ slug: "gestorias", name: "Administration firms", description: "For administration and tax advisory firms" }],
+    items: [{ slug: "administratiekantoren", name: "Administration firms", description: "For administration and tax advisory firms" }],
   },
   gestoria: {
     meta: {

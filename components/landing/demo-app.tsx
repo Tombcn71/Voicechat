@@ -83,12 +83,12 @@ export function DemoApp({ t, lang }: { t: Dict; lang: Locale }) {
           <span className="size-1.5 rounded-full bg-brand" />
           {d.badge}
         </Badge>
-        <h1 className="text-4xl font-bold tracking-tight text-balance sm:text-6xl">{d.title}</h1>
+        <h1 className="text-4xl font-medium tracking-tight text-balance sm:text-6xl">{d.title}</h1>
         <p className="mt-6 max-w-xl text-lg text-pretty text-muted-foreground">{d.subtitle}</p>
 
         <form
           onSubmit={create}
-          className="mt-10 flex w-full max-w-2xl flex-col gap-2 rounded-3xl border-2 border-brand/30 bg-background p-3 shadow-lg shadow-brand/10 ring-4 ring-brand-soft/60 transition focus-within:border-brand focus-within:ring-brand-soft sm:flex-row sm:items-center sm:rounded-full sm:p-2 sm:pl-5"
+          className="mt-10 flex w-full max-w-2xl flex-col gap-2 rounded-[10px] border border-brand-glow/40 bg-card p-1.5 shadow-md shadow-brand/10 transition focus-within:border-brand sm:flex-row sm:items-center sm:pl-4"
         >
           <div className="flex min-w-0 flex-1 items-center gap-2 px-2 sm:px-0">
             <Globe className="size-5 shrink-0 text-brand" />
@@ -108,12 +108,8 @@ export function DemoApp({ t, lang }: { t: Dict; lang: Locale }) {
           <button
             type="submit"
             disabled={loading}
-            className="relative flex h-12 w-full shrink-0 items-center justify-center gap-2 overflow-hidden rounded-full bg-linear-to-r from-brand to-brand-glow px-6 text-base font-semibold whitespace-nowrap text-white shadow-md transition hover:brightness-105 sm:w-auto sm:min-w-[13.5rem]"
+            className="relative flex h-12 w-full shrink-0 items-center justify-center gap-2 overflow-hidden rounded-[7px] bg-primary px-6 text-sm font-medium whitespace-nowrap text-primary-foreground transition hover:bg-foreground sm:w-auto sm:min-w-[13.5rem]"
           >
-            <span
-              aria-hidden
-              className="pointer-events-none absolute inset-y-0 left-0 w-1/3 animate-shimmer bg-linear-to-r from-transparent via-white/45 to-transparent motion-reduce:hidden"
-            />
             {loading ? <Loader2 className="relative size-5 animate-spin" /> : <Sparkles className="relative size-4" />}
             <span className="relative">{t.hero.tryButton}</span>
           </button>
