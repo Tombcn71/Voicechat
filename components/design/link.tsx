@@ -3,6 +3,7 @@
 import NextLink from "next/link";
 import { usePathname } from "next/navigation";
 import type { ComponentProps } from "react";
+import { localePath } from "@/lib/i18n/path";
 
 const locales = ["nl", "en"];
 
@@ -28,6 +29,5 @@ export function Link({ to, hash, search, ...rest }: Props) {
           .map(([k, v]) => [k, String(v)]),
       ).toString()
     : "";
-  const path = to === "/" ? `/${lang}` : `/${lang}${to}`;
-  return <NextLink href={`${path}${query}${hash ? `#${hash}` : ""}`} {...rest} />;
+  return <NextLink href={`${localePath(lang, to)}${query}${hash ? `#${hash}` : ""}`} {...rest} />;
 }

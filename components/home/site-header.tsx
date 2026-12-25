@@ -7,6 +7,7 @@ import { NavSectors } from "@/components/design/nav-sectors";
 import type { Locale } from "@/lib/i18n";
 import type { HomeCopy } from "@/lib/i18n/home";
 import { Logo } from "./logo";
+import { localePath } from "@/lib/i18n/path";
 
 export function SiteHeader({ copy, lang }: { copy: HomeCopy; lang: Locale }) {
   const [open, setOpen] = useState(false);
@@ -14,29 +15,29 @@ export function SiteHeader({ copy, lang }: { copy: HomeCopy; lang: Locale }) {
   return (
     <header className="site-header">
       <div className="container header-inner">
-        <Logo href={`/${lang}`} label={copy.ariaHome} />
+        <Logo href={localePath(lang)} label={copy.ariaHome} />
         <nav className={open ? "main-nav is-open" : "main-nav"}>
           {copy.nav.map((item) =>
             item.id === "voor-wie" ? (
               <NavSectors key={item.id} onNavigate={close} />
             ) : (
-              <Link key={item.id} href={`/${lang}#${item.id}`} onClick={close}>
+              <Link key={item.id} href={localePath(lang, `#${item.id}`)} onClick={close}>
                 {item.label}
               </Link>
             ),
           )}
-          <Link href={`/${lang}/prijzen`} onClick={close}>
+          <Link href={localePath(lang, "/prijzen")} onClick={close}>
             {copy.prices}
           </Link>
-          <Link href={`/${lang}/contact`} onClick={close}>
+          <Link href={localePath(lang, "/contact")} onClick={close}>
             {copy.contact}
           </Link>
         </nav>
         <div className="header-actions">
-          <Link className="login-button" href={`/${lang}/inloggen`}>
+          <Link className="login-button" href={localePath(lang, "/inloggen")}>
             {copy.login} <ArrowUpRight size={13} />
           </Link>
-          <Link className="button button-dark header-cta" href={`/${lang}#website-demo`}>
+          <Link className="button button-dark header-cta" href={localePath(lang, "#website-demo")}>
             {copy.tryFree} <ArrowUpRight size={15} />
           </Link>
           <button

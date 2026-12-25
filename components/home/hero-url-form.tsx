@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowUpRight, Globe } from "lucide-react";
 import type { Locale } from "@/lib/i18n";
 import type { HomeCopy } from "@/lib/i18n/home";
+import { localePath } from "@/lib/i18n/path";
 
 export function HeroUrlForm({ copy, lang }: { copy: HomeCopy["hero"]; lang: Locale }) {
   const router = useRouter();
@@ -14,7 +15,7 @@ export function HeroUrlForm({ copy, lang }: { copy: HomeCopy["hero"]; lang: Loca
     e.preventDefault();
     const value = url.trim();
     if (!value) return;
-    router.push(`/${lang}/demo?url=${encodeURIComponent(value)}`);
+    router.push(localePath(lang, `/demo?url=${encodeURIComponent(value)}`));
   }
 
   return (

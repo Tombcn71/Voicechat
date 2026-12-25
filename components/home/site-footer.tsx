@@ -5,10 +5,10 @@ import type { Locale } from "@/lib/i18n";
 import { homeCopy, sectorHref } from "@/lib/i18n/home";
 import { SupportLinks } from "@/components/design/public-support";
 import { Logo } from "./logo";
+import { localePath } from "@/lib/i18n/path";
 
 export function SiteFooter({ lang }: { lang: Locale }) {
   const c = homeCopy[lang];
-  const home = `/${lang}`;
   return (
     <footer className="site-footer container">
       <nav className="sector-footer-links" aria-label={c.footer.sectorsLabel}>
@@ -19,7 +19,7 @@ export function SiteFooter({ lang }: { lang: Locale }) {
         ))}
       </nav>
       <div className="footer-top">
-        <Logo href={home} label={c.ariaHome} />
+        <Logo href={localePath(lang)} label={c.ariaHome} />
         <p>
           {c.footer.tagline[0]}
           <br />
@@ -27,8 +27,8 @@ export function SiteFooter({ lang }: { lang: Locale }) {
         </p>
         {c.footer.links.map((l, i) => (
           <Fragment key={l.id}>
-            {i === 2 && <Link href={`${home}/prijzen`}>{c.prices}</Link>}
-            <a href={`${home}#${l.id}`}>{l.label}</a>
+            {i === 2 && <Link href={localePath(lang, "/prijzen")}>{c.prices}</Link>}
+            <a href={localePath(lang, `#${l.id}`)}>{l.label}</a>
           </Fragment>
         ))}
         <a className="back-top" href="#">

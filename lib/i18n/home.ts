@@ -1,4 +1,5 @@
 import type { Locale } from "./index";
+import { localePath } from "./path";
 
 const nl = {
   ariaHome: "Klerk AI startpagina",
@@ -458,4 +459,4 @@ const en: HomeCopy = {
 
 export const homeCopy: Record<Locale, HomeCopy> = { nl, en };
 
-export const sectorHref = (lang: Locale, slug: string) => `/${lang}/${slug}`;
+export const sectorHref = (lang: Locale, slug: string) => localePath(lang, `/${slug}`);

@@ -18,7 +18,12 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     // Short share links: /d/abc123 -> the demo page (language comes from the stored demo)
-    return [{ source: "/d/:id", destination: "/nl/d/:id" }];
+    return [
+      { source: "/d/:id", destination: "/nl/d/:id" },
+      // Dutch is the default language and has no /nl in its address.
+      { source: "/", destination: "/nl" },
+      { source: "/:path((?!en(?:/|$)|nl(?:/|$)|api/|_next/|d/|.*\\.[a-z0-9]+$).+)", destination: "/nl/:path" },
+    ];
   },
   async redirects() {
     const sectors = ["administratiekantoren", "adviesbureaus", "opleidingsinstituten"];
@@ -32,7 +37,9 @@ const nextConfig: NextConfig = {
       ...Object.fromEntries(sectors.map((s) => [s, s])),
     };
     return [
-      { source: "/", destination: "/nl", permanent: false },
+      // /nl is the default language: show the address without it.
+      { source: "/nl", destination: "/", permanent: false },
+      { source: "/nl/:path*", destination: "/:path*", permanent: false },
       // Old page addresses keep working (/sectores/ and /sectoren/ both go to the design's page names).
       ...["sectores", "sectoren"].flatMap((dir) =>
         Object.entries(old).map(([from, to]) => ({

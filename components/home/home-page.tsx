@@ -21,6 +21,7 @@ import { HeroUrlForm } from "./hero-url-form";
 import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
 import { WebsitePreview } from "@/components/design/website-preview";
+import { localePath } from "@/lib/i18n/path";
 
 const stripIcons = [MessageSquare, CalendarDays, FileText, Users, Clock3];
 const stepIcons = [Globe, Sparkles, MessageSquare];
@@ -220,7 +221,7 @@ export function HomePage({ lang }: { lang: Locale }) {
                     </span>
                   ))}
                 </div>
-                <Link className="button button-lime" href={`/${lang}#website-demo`}>
+                <Link className="button button-lime" href={localePath(lang, "#website-demo")}>
                   {c.dashboard.button} <ArrowUpRight size={16} />
                 </Link>
               </div>
@@ -308,7 +309,7 @@ export function HomePage({ lang }: { lang: Locale }) {
                 <br />
                 <em>{c.final.titleB}</em>
               </h2>
-              <Link className="button button-dark" href={`/${lang}#website-demo`}>
+              <Link className="button button-dark" href={localePath(lang, "#website-demo")}>
                 {c.final.button} <ArrowUpRight size={17} />
               </Link>
               <span className="final-note">{c.final.note}</span>
