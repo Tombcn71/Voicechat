@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Bell, BookOpen, CreditCard, Inbox, MessageSquare, Mic, Palette, Phone, SlidersHorizontal } from "lucide-react";
+import { Bell, BookOpen, CreditCard, Inbox, MessageCircle, MessageSquare, Mic, Palette, Phone, SlidersHorizontal } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -79,7 +79,7 @@ export function DashboardApp({ data }: { data: SectorData }) {
           <SidebarHeader className="gap-3 p-4">
             <Link href="/" className="flex items-center gap-2 font-semibold">
               <span className="flex size-8 items-center justify-center rounded-lg bg-brand text-white">
-                <VoiceBars className="h-4" />
+                <MessageCircle className="size-4" />
               </span>
               Klerk AI
             </Link>

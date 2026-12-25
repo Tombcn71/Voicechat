@@ -1,4 +1,4 @@
-import { ArrowRight, AudioLines } from "lucide-react";
+import { ArrowRight, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import type { Dict, Locale } from "@/lib/i18n";
@@ -25,7 +25,7 @@ export function Footer({ t, lang }: { t: Dict; lang: Locale }) {
         <div className="flex flex-col items-center gap-1 sm:items-start">
         <span className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground">
             <span className="flex size-6 items-center justify-center rounded-md bg-brand-glow text-white">
-              <AudioLines className="size-3" />
+              <MessageCircle className="size-3" />
             </span>
             Klerk AI
           </span>
