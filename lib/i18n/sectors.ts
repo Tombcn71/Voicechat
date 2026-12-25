@@ -161,7 +161,118 @@ const nl: Record<Exclude<SectorSlug, "gestorias">, Spec> = {
   },
 };
 
-const specs: Record<Locale, Record<Exclude<SectorSlug, "gestorias">, Spec>> = { nl };
+const en: Record<Exclude<SectorSlug, "gestorias">, Spec> = {
+  inmobiliarias: {
+    title: "Klerk AI for estate agents — answer every buyer instantly",
+    desc: "An AI assistant for your agency: it knows your listings, answers questions, books viewings and captures sellers, even at night.",
+    badge: "Estate agents",
+    a: "Every buyer gets an instant answer.",
+    b: "Before your competitor.",
+    body: "People looking for a home message several agents and stay with whoever answers first. With Klerk AI you answer questions about your listings, book viewings and capture sellers, at any hour.",
+    chatTitle: "The smart AI assistant",
+    chatSub: "of your agency · Ask me anything",
+    greet: "Hi! I'm the agency's assistant. Are you looking to buy, sell or get a valuation?",
+    chips: ["I'm looking for a home", "What is my home worth?", "Book a viewing", "I want to sell"],
+    convs: [
+      ["Do you have a three-bedroom home under 400,000?", "Yes, a few. Which area are you looking in?", "Contact with budget and area"],
+      ["What is my home worth?", "I can help. Where is it and roughly how big?", "Valuation requested"],
+      ["Can I view the Oranje Street home on Saturday?", "Sure. I have 11:00 or 12:30. Which suits you?", "Viewing booked"],
+    ],
+    recTitle: "Sound familiar?",
+    rec: [
+      ["Buyers who write after hours", "Someone sees a home at 10 pm and asks a question. Nobody answers. By morning they have seen another agent's."],
+      ["The same questions again and again", "Price, costs, location, pets. Your team answers the same thing dozens of times instead of showing homes."],
+      ["Viewings that are hard to schedule", "Back-and-forth messages to find a time. Many people give up."],
+    ],
+    solTitle: "How Klerk AI solves it",
+    sol: [
+      ["Knows your listings", "Reads your site and answers with the real details of each home: price, size, area and features."],
+      ["Viewings without the back-and-forth", "Proposes free slots and sets the viewing up with the buyer's details."],
+      ["Captures sellers too", "Anyone who wants to sell or get a valuation leaves their details and you get an alert straight away."],
+    ],
+    faqTitle: "Questions from estate agents",
+    faq: [
+      ["Does it know my listings?", "Yes. It reads the listings on your site and answers with their details. If it doesn't know, it says so and takes contact details."],
+      ["Can it book viewings?", "Yes. It proposes times and puts the request in your overview with name, phone and the home."],
+      ["How do I add it to my site?", "One line of code or a plugin. Up and running in 30 minutes."],
+    ],
+    ctaTitle: "Let your assistant welcome buyers while you show homes",
+  },
+  formacion: {
+    title: "Klerk AI for business schools and training providers — answer companies and professionals instantly",
+    desc: "An AI assistant for your business school or training provider: it answers questions on programmes, dates, fees and in-company training and takes enquiries.",
+    badge: "Professional training",
+    a: "Every company and professional gets an instant answer.",
+    b: "And requests a place straight away.",
+    body: "People looking for training compare programmes and choose whoever answers first. With Klerk AI you answer questions on programmes, dates, fees and in-company training and capture enquiries and sign-ups, at any hour.",
+    chatTitle: "The smart AI assistant",
+    chatSub: "of your school · Ask me anything",
+    greet: "Hi! I'm the school's assistant. Are you looking for a programme for yourself or training for your team?",
+    chips: ["Programmes and dates", "Training for my team", "Fees", "Speak to an adviser"],
+    convs: [
+      ["We're looking for leadership training for 12 managers.", "We can do it in-company or at our site. When would you like to start?", "Proposal requested"],
+      ["How much is the project management programme?", "The fee is per participant and depends on the edition. How many people would it be for?", "Question answered"],
+      ["I'd like to attend the info session.", "Great. It's on Thursday at 18:30, in person or online. Which do you prefer?", "Info session sign-up"],
+    ],
+    recTitle: "Sound familiar?",
+    rec: [
+      ["Companies who ask for information and get no reply", "An HR manager asks about training for their team in the evening. Nobody answers and they request a proposal from another provider."],
+      ["Advisers answering the same questions", "Dates, length, fees, certification and requirements: the same questions every day."],
+      ["Questions outside office hours", "Professionals look for information in the evening and at weekends, when nobody answers."],
+    ],
+    solTitle: "How Klerk AI solves it",
+    sol: [
+      ["Answers with your programme information", "Learns from your site and brochures: content, dates, length, fees and certification."],
+      ["Training requests without calling", "Companies request in-company training with the number of participants and preferred period, and you see it in an overview."],
+      ["With voice and in several languages", "Talk or type, in the language they prefer."],
+    ],
+    faqTitle: "Questions from training providers and business schools",
+    faq: [
+      ["Can it answer about programmes, dates and fees?", "Yes, with the information from your site and the documents you add."],
+      ["Can it take requests from companies?", "Yes: company, number of participants, topic and preferred period. You get the full request."],
+      ["How do I add it to the school's site?", "One line of code or a plugin. Up and running in 30 minutes."],
+    ],
+    ctaTitle: "Let your assistant welcome companies and professionals while you train",
+  },
+  instaladores: {
+    title: "Klerk AI for installers — instant prices, breakdowns with all the details",
+    desc: "An AI assistant for your installation company: it gives indicative prices, takes urgent breakdowns and books visits.",
+    badge: "Installers",
+    a: "Every customer gets a price instantly.",
+    b: "And breakdowns arrive with all the details.",
+    body: "People with a breakdown or an installation need call several companies and choose whoever answers. With Klerk AI you give an indicative price, collect brand, model and urgency, and book the visit.",
+    chatTitle: "The smart AI assistant",
+    chatSub: "of your company · Ask me anything",
+    greet: "Hi! I'm the company's assistant. Do you have a breakdown or want a quote?",
+    chips: ["My boiler isn't working", "Price of air conditioning", "Solar panels", "Book a service"],
+    convs: [
+      ["My boiler isn't working and I have no hot water.", "Annoying. What brand is it and is there an error code on the screen?", "Urgent call created"],
+      ["How much is air conditioning for my living room?", "It depends on the size. Roughly how many m² is the living room?", "Indicative price given"],
+      ["I want an annual boiler service.", "Great. Which day suits you for the check?", "Visit booked"],
+    ],
+    recTitle: "Sound familiar?",
+    rec: [
+      ["Calls you can't pick up", "You're on a job, on a roof. The customer calls, you don't answer and they call the next one."],
+      ["Driving out for quotes that go nowhere", "You visit, measure, prepare a quote and the customer has already chosen someone else. Hours lost."],
+      ["Breakdowns with no details", "The customer only says it isn't working. You go without brand, model or error code."],
+    ],
+    solTitle: "How Klerk AI solves it",
+    sol: [
+      ["An instant indicative price", "With your own rates it gives a price per installation or service. You only get customers who already know the price."],
+      ["Breakdowns with all the details", "Collects brand, model, error code, address and urgency before you set off."],
+      ["Visits booked", "The customer picks a slot and you get the request in your overview."],
+    ],
+    faqTitle: "Questions from installers",
+    faq: [
+      ["Can it give prices?", "Yes, with the rates from your site or ones you add. The system works out the total, not a guess."],
+      ["What if it's an emergency?", "It marks the request as urgent and emails you straight away."],
+      ["How do I add it to my site?", "One line of code or a plugin. Up and running in 30 minutes."],
+    ],
+    ctaTitle: "Let your assistant welcome customers while you install",
+  },
+};
+
+const specs: Record<Locale, Record<Exclude<SectorSlug, "gestorias">, Spec>> = { nl, en };
 
 export function getSectorPage(lang: Locale, slug: SectorSlug): Page {
   const base = getDictionary(lang).gestoria;
@@ -172,4 +283,5 @@ export function getSectorPage(lang: Locale, slug: SectorSlug): Page {
 /** Menu entries for the Sectors dropdown. */
 export const sectorMenu: Record<Locale, { slug: SectorSlug; name: string; description: string }[]> = {
   nl: [{ slug: "gestorias", name: "Administratiekantoren", description: "Voor administratie- en belastingadviesbureaus" }],
+  en: [{ slug: "gestorias", name: "Administration firms", description: "For administration and tax advisory firms" }],
 };
