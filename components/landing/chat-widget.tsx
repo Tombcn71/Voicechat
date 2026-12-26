@@ -308,7 +308,7 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
       )}
 
       {open && (
-        <div className="fixed inset-x-3 bottom-3 z-50 flex h-[75dvh] flex-col overflow-hidden rounded-3xl border bg-card text-card-foreground shadow-2xl shadow-black/20 md:inset-x-auto md:bottom-4 md:right-4 md:h-[34rem] md:w-96">
+        <div className="fixed inset-0 z-50 flex h-dvh flex-col overflow-hidden bg-card text-card-foreground md:inset-auto md:bottom-4 md:right-4 md:h-[34rem] md:w-96 md:rounded-3xl md:border md:shadow-2xl md:shadow-black/20">
           <div className="relative flex items-center gap-4 overflow-hidden bg-primary px-5 py-4 text-primary-foreground">
             <span
               aria-hidden
@@ -330,13 +330,13 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
             </button>
           </div>
 
-          <div className="flex flex-1 flex-col gap-3 overflow-y-auto px-5 py-5 text-[0.95rem] bg-brand-soft/45">
+          <div className="flex flex-1 flex-col gap-3 overflow-y-auto bg-white px-5 py-5 text-[0.95rem]">
             {messages.map((m, i) => (
               <div key={i} className={cn("flex flex-col gap-2", m.role === "user" && "items-end")}>
                 <div
                   className={cn(
                     "max-w-[88%] rounded-2xl px-4 py-2.5",
-                    m.role === "user" ? "rounded-br-sm bg-brand-soft" : "rounded-bl-sm bg-white shadow-sm ring-1 ring-black/5",
+                    m.role === "user" ? "rounded-br-sm bg-primary text-primary-foreground" : "rounded-bl-sm bg-[#eef1f1]",
                   )}
                 >
                   {m.text}
@@ -354,14 +354,14 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
               </div>
             ))}
             {thinking && (
-              <div className="flex w-fit gap-1 rounded-2xl rounded-bl-sm bg-white shadow-sm ring-1 ring-black/5 px-4 py-3.5">
+              <div className="flex w-fit gap-1 rounded-2xl rounded-bl-sm bg-[#eef1f1] px-4 py-3.5">
                 <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground" />
                 <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground [animation-delay:150ms]" />
                 <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground [animation-delay:300ms]" />
               </div>
             )}
             {pending && (
-              <div className="max-w-[88%] rounded-2xl rounded-bl-sm bg-white shadow-sm ring-1 ring-black/5 px-4 py-2.5">
+              <div className="max-w-[88%] rounded-2xl rounded-bl-sm bg-[#eef1f1] px-4 py-2.5">
                 {pending.text.slice(0, chars)}
                 <span className="ml-0.5 inline-block h-4 w-0.5 translate-y-0.5 animate-blink bg-foreground" />
               </div>

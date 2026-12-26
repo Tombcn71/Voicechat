@@ -76,7 +76,7 @@ export function ChatDemo({ chat }: { chat: Dict["gestoria"]["chat"] }) {
       </div>
 
       <div className="flex flex-1 flex-col gap-3 overflow-hidden px-5 py-6 text-[0.95rem] bg-brand-soft/45">
-        <div className="max-w-[88%] rounded-2xl rounded-bl-sm bg-white shadow-sm ring-1 ring-black/5 px-4 py-3">
+        <div className="max-w-[88%] rounded-2xl rounded-bl-sm bg-[#eef1f1] px-4 py-3">
           {greeting ? chat.greeting.slice(0, chars) : chat.greeting}
           {greeting && <span className="ml-0.5 inline-block h-4 w-0.5 translate-y-0.5 animate-blink bg-foreground" />}
         </div>
@@ -90,20 +90,20 @@ export function ChatDemo({ chat }: { chat: Dict["gestoria"]["chat"] }) {
           </div>
         )}
         {showUser && (
-          <div className="ml-auto flex max-w-[85%] items-center gap-2 rounded-2xl rounded-br-sm bg-brand-soft px-4 py-2.5">
-            <Mic className="size-4 shrink-0 text-muted-foreground" />
+          <div className="ml-auto flex max-w-[85%] items-center gap-2 rounded-2xl rounded-br-sm bg-primary text-primary-foreground px-4 py-2.5">
+            <Mic className="size-4 shrink-0 text-white/80" />
             {question}
           </div>
         )}
         {phase === "thinking" && (
-          <div className="flex w-fit gap-1 rounded-2xl rounded-bl-sm bg-white shadow-sm ring-1 ring-black/5 px-4 py-3.5">
+          <div className="flex w-fit gap-1 rounded-2xl rounded-bl-sm bg-[#eef1f1] px-4 py-3.5">
             <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground" />
             <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground [animation-delay:150ms]" />
             <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground [animation-delay:300ms]" />
           </div>
         )}
         {phase === "answering" && (
-          <div className="max-w-[88%] rounded-2xl rounded-bl-sm bg-white shadow-sm ring-1 ring-black/5 px-4 py-2.5">
+          <div className="max-w-[88%] rounded-2xl rounded-bl-sm bg-[#eef1f1] px-4 py-2.5">
             {answer.slice(0, chars)}
             {chars < answer.length && (
               <span className="ml-0.5 inline-block h-4 w-0.5 translate-y-0.5 animate-blink bg-foreground" />
