@@ -3,7 +3,8 @@
 import { NavSectors } from "./nav-sectors";
 import { SectorChatDemo } from "./sector-chat-demo";
 import { SupportLinks } from "./public-support";
-import { Link } from "./link";
+import { Link, useLang } from "./link";
+import { AuthActions } from "@/components/home/auth-actions";
 import { ArrowUpRight, Check, MessageSquare, Menu, Sparkles, X } from "lucide-react";
 import { useState } from "react";
 
@@ -11,6 +12,7 @@ import { sectorPages, type SectorKey } from "./sector-data";
 
 export function SectorLanding({ sector }: { sector: SectorKey }) {
   const data = sectorPages[sector];
+  const lang = useLang() as "nl" | "en";
   const [menuOpen, setMenuOpen] = useState(false);
   return (
     <div className="site-shell sector-landing">
@@ -29,11 +31,9 @@ export function SectorLanding({ sector }: { sector: SectorKey }) {
             <Link to="/contact">Contact</Link>
           </nav>
           <div className="header-actions">
-            <Link to="/inloggen" className="login-button">
-              Inloggen
-            </Link>
+            <AuthActions lang={lang} login="Inloggen" />
             <Link to="/" hash="website-demo" className="button button-dark header-cta">
-              Probeer op je site <ArrowUpRight size={15} />
+              Zie het op jouw website <ArrowUpRight size={15} />
             </Link>
             <button
               className="mobile-toggle"
@@ -57,16 +57,16 @@ export function SectorLanding({ sector }: { sector: SectorKey }) {
             </h1>
             <p>{data.description}</p>
             <Link to="/" hash="website-demo" className="button button-dark">
-              Probeer met jouw website <ArrowUpRight size={16} />
+              Zie het op jouw website <ArrowUpRight size={16} />
             </Link>
-            <small>Vul je website-URL in en bekijk de voorbeelddemo. Geen account nodig.</small>
+            <small>Vul je website-URL in en zie Klerk binnen een minuut op je eigen website. Geen account nodig.</small>
           </div>
-          <aside className="sector-conversation" aria-label="Voorbeeldgesprek">
+          <aside className="sector-conversation" aria-label="Intakegesprek">
             <div className="sector-conversation-header">
               <Sparkles size={22} aria-label="AI-assistent" />
               <div>
                 <strong>Je slimme website-assistent</strong>
-                <small>Illustratief gesprek · {data.name}</small>
+                <small>Intakegesprek · {data.name}</small>
               </div>
             </div>
             <SectorChatDemo
@@ -95,14 +95,13 @@ export function SectorLanding({ sector }: { sector: SectorKey }) {
           <div className="public-pricing-help">
             <h2>Zie Klerk op jouw website.</h2>
             <p>
-              Begin met je website-URL. In dit klikbare ontwerp zie je een voorbeeldwebsite met jouw
-              domeinnaam, nog geen echte screenshot of aangesloten AI.
+              Begin met je website-URL en zie binnen een minuut hoe Klerk op jouw website werkt.
             </p>
             <Link to="/" hash="website-demo" className="button button-dark">
-              Probeer met jouw website <ArrowUpRight size={16} />
+              Zie het op jouw website <ArrowUpRight size={16} />
             </Link>
             <Link to="/prijzen" className="text-link sector-pricing-link">
-              Bekijk de voorbeeldpakketten <ArrowUpRight size={16} />
+              Bekijk de pakketten <ArrowUpRight size={16} />
             </Link>
           </div>
         </section>
@@ -113,11 +112,11 @@ export function SectorLanding({ sector }: { sector: SectorKey }) {
           <Link to="/administratiekantoren">Administratiekantoren</Link>
           <Link to="/adviesbureaus">Adviesbureaus</Link>
           <Link to="/opleidingsinstituten">Opleidingsinstituten</Link>
+          <Link to="/installatiebedrijven">Installatiebedrijven</Link>
           <Link to="/prijzen">Prijzen</Link>
         </div>
         <div className="footer-bottom">
           <span>Klerk AI · Een slimme assistent op je website.</span>
-          <span>Klikbaar ontwerp · Geen echte diensten aangesloten</span>
         </div>
         <SupportLinks />
       </footer>

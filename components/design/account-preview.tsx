@@ -1,10 +1,18 @@
 "use client";
 
 import { Link } from "./link";
-import { ArrowLeft, ArrowUpRight, Check, MessageSquare } from "lucide-react";
-import { ProductDemo } from "./product-demo";
+import { ArrowLeft } from "lucide-react";
+import { SignIn, SignUp } from "@clerk/nextjs";
+import type { Locale } from "@/lib/i18n";
+import { localePath } from "@/lib/i18n/path";
 
-export function AccountPreview({ mode }: { mode: "login" | "signup" }) {
+// Clerk's forms in the colours of the site.
+const appearance = {
+  variables: { colorPrimary: "#14402f", borderRadius: "0.75rem", fontFamily: "inherit" },
+  elements: { rootBox: "w-full", cardBox: "w-full shadow-none", card: "shadow-none border border-black/10 w-full", header: "hidden!" },
+};
+
+export function AccountPreview({ mode, lang }: { mode: "login" | "signup"; lang: Locale }) {
   return (
     <div className="site-shell">
       <main className="account-page container">
@@ -12,72 +20,48 @@ export function AccountPreview({ mode }: { mode: "login" | "signup" }) {
           <ArrowLeft size={15} />
           Terug naar Klerk AI
         </Link>
-        <div className="account-grid">
+        <div className="account-grid account-single">
           <div>
-            <div className="eyebrow">
-              <MessageSquare size={16} /> JOUW DIGITALE COLLEGA
-            </div>
             <h1>
               {mode === "login" ? (
                 <>
-                  Welkom
-                  <br />
-                  <em>terug.</em>
+                  Welkom <em>terug.</em>
                 </>
               ) : (
                 <>
-                  Aangenaam.
-                  <br />
-                  Ik ben <em>Klerk.</em>
+                  Aangenaam, ik ben <em>Klerk.</em>
                 </>
               )}
             </h1>
-            <p className="hero-description">
-              {mode === "login"
-                ? "Je digitale collega heeft alvast wat voor je geregeld. Ontdek je werkruimte."
-                : "Een slimme collega. Een lichtere werkdag. Ontdek hoe jouw nieuwe werkruimte eruitziet."}
-            </p>
-            <form className="account-form" onSubmit={(e) => e.preventDefault()}>
-              <label className="field-label">
-                E-mailadres
-                <input type="email" placeholder="jij@kantoor.nl" />
-              </label>
-              <label className="field-label">
-                Wachtwoord
-                <input type="password" placeholder="Je wachtwoord" />
-              </label>
-              <Link to="/dashboard" className="button button-dark">
-                {mode === "login"
-                  ? "Open het dashboard"
-                  : "Maak kennis met je werkruimte"}
-                <ArrowUpRight size={16} />
-              </Link>
-              <p className="muted-note">
-                Klikbaar ontwerp · Geen echte accountgegevens nodig
-              </p>
-            </form>
-            <div className="dashboard-points account-points">
-              <span>
-                <Check size={15} /> Klantvragen beantwoorden
-              </span>
-              <span>
-                <Check size={15} /> Afspraken en aanvragen begeleiden
-              </span>
-              <span>
-                <Check size={15} /> Jij houdt de regie
-              </span>
+            {mode === "signup" && <p className="account-lead">14 dagen gratis proberen. Opzeggen kan altijd.</p>}
+            <div className="account-clerk">
+              {!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ? (
+                <p className="hero-description">Inloggen is hier nog niet ingesteld.</p>
+              ) : mode === "login" ? (
+                <SignIn
+                  routing="path"
+                  path={localePath(lang, "/inloggen")}
+                  signUpUrl={localePath(lang, "/aanmelden")}
+                  fallbackRedirectUrl={localePath(lang, "/dashboard")}
+                  appearance={appearance}
+                />
+              ) : (
+                <SignUp
+                  routing="path"
+                  path={localePath(lang, "/aanmelden")}
+                  signInUrl={localePath(lang, "/inloggen")}
+                  fallbackRedirectUrl={localePath(lang, "/dashboard/abonnement")}
+                  appearance={appearance}
+                />
+              )}
             </div>
-            <Link
-              className="text-link"
-              to={mode === "login" ? "/aanmelden" : "/inloggen"}
-            >
-              {mode === "login"
-                ? "Bekijk de aanmeldpagina"
-                : "Bekijk de inlogpagina"}
-              <ArrowUpRight size={15} />
-            </Link>
+            {mode === "signup" && (
+              <p className="account-legal">
+                Door je aan te melden ga je akkoord met onze <Link to="/voorwaarden">voorwaarden</Link> en{" "}
+                <Link to="/privacy">privacyverklaring</Link>.
+              </p>
+            )}
           </div>
-          <ProductDemo expanded />
         </div>
       </main>
     </div>

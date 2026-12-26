@@ -3,7 +3,7 @@ import { Page } from "@/components/design/pages/dashboard-afspraken";
 
 export const metadata: Metadata = {
   title: "Afspraken — Klerk AI",
-  description: "Klikbaar ontwerp van de Klerk AI werkruimte: afspraken.",
+  description: "De Klerk AI werkruimte: afspraken.",
   robots: { index: false, follow: false },
 };
 

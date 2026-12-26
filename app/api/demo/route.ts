@@ -4,7 +4,7 @@ import { clientIp, rateLimit } from "@/lib/demo/rate-limit";
 import { publishDemo } from "@/lib/demo/publish";
 import { FetchError, normalizeUrl } from "@/lib/demo/safe-fetch";
 import { scrapeSite } from "@/lib/demo/scrape";
-import { captureFold } from "@/lib/demo/screenshot";
+import { captureFoldIn, openBrowser, renderPagesIn } from "@/lib/demo/screenshot";
 
 export const maxDuration = 180;
 
@@ -20,27 +20,37 @@ export async function POST(request: Request) {
   if (!url) return fail("invalid", 400);
 
   const timings: string[] = [];
-  const [scraped, fold] = await Promise.all([
-    scrapeSite(url).catch((e: unknown) => e as Error),
-    // Generous cap: only a site that never loads gets a demo without screenshot.
-    Promise.race([captureFold(url, (m) => { timings.push(m); console.log("fold", m); }), new Promise<null>((resolve) => setTimeout(() => resolve(null), 100000))]),
-  ]);
-  let site = scraped instanceof Error ? null : scraped;
+  const log = (m: string) => {
+    timings.push(m);
+    console.log("demo", m);
+  };
 
-  // Plain fetch blocked (bot protection) or the text is loaded by JavaScript: use the page the browser rendered.
-  // Also when the plain page has no links to follow (menu built with JavaScript): the rendered page has them.
-  if ((!site || site.knowledge.length < 200 || site.pages === 0) && fold?.html) {
+  // One browser does the reading: screenshot of the home page, then every page we need, the way a visitor
+  // sees them (JavaScript menus, bot protection and cookie walls included). Plain requests are only the
+  // way out when no browser can be started.
+  let site: Awaited<ReturnType<typeof scrapeSite>> | null = null;
+  let fold: Awaited<ReturnType<typeof captureFoldIn>> = null;
+  const browser = await openBrowser(log);
+  if (browser) {
     try {
-      const rendered = await scrapeSite(url, { url: new URL(fold.finalUrl), html: fold.html });
-      if (!site || rendered.knowledge.length > site.knowledge.length) site = rendered;
-    } catch (e) {
-      console.error("demo scrape (rendered) failed", e);
+      // Generous cap: only a site that never loads gets a demo without screenshot.
+      fold = await Promise.race([captureFoldIn(browser, url, log), new Promise<null>((resolve) => setTimeout(() => resolve(null), 100000))]);
+      const preloaded = fold?.html ? { url: new URL(fold.finalUrl), html: fold.html } : undefined;
+      site = await scrapeSite(url, preloaded, (urls) => renderPagesIn(browser, urls, log)).catch((e: unknown) => {
+        console.error("demo scrape (browser) failed", e);
+        return null;
+      });
+    } finally {
+      await browser.close().catch(() => {});
     }
   }
-  if (!site) {
-    if (!(scraped instanceof FetchError)) console.error("demo scrape failed", scraped);
-    return fail("fetch", 422);
+  if (!site || site.knowledge.length < 200) {
+    const plain = await scrapeSite(url).catch((e: unknown) => e as Error);
+    if (!(plain instanceof Error) && (!site || plain.knowledge.length > site.knowledge.length)) site = plain;
+    else if (plain instanceof Error && !site && !(plain instanceof FetchError)) console.error("demo scrape failed", plain);
   }
+  if (site && site.blocked > 0) console.warn(`demo: ${site.blocked} linked page(s) could not be read for ${url.hostname}`);
+  if (!site) return fail("fetch", 422);
   if (site.knowledge.length < 80) return fail("fetch", 422);
 
   try {

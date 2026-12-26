@@ -9,11 +9,13 @@ export async function POST(request: Request) {
 
   const body = (await request.json().catch(() => null)) as {
     name?: unknown;
+    assistant?: unknown;
     knowledge?: unknown;
     messages?: unknown;
     kind?: unknown;
   } | null;
   const name = typeof body?.name === "string" ? body.name.slice(0, 80) : "";
+  const assistant = typeof body?.assistant === "string" ? body.assistant.trim().slice(0, 40) : "";
   const knowledge = typeof body?.knowledge === "string" ? body.knowledge.slice(0, 30000) : "";
   const raw = Array.isArray(body?.messages) ? body.messages.slice(-30) : [];
   const turns: ChatTurn[] = raw
@@ -28,7 +30,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const raw = await answer(name, knowledge, turns, body?.kind === "self" ? "self" : "demo");
+    const raw = await answer(name, knowledge, turns, body?.kind === "self" ? "self" : "demo", assistant);
     // A closing line "OPCIONES: a | b | c" becomes tappable choices instead of text.
     const m = raw.match(/\n?\s*(?:OPCIONES|OPTIES|OPTIONS)\s*:\s*(.+)\s*$/i);
     const choices = m

@@ -5,9 +5,7 @@ import { Mic, SendHorizontal, Sparkles, X } from "lucide-react";
 import { getRecognition, type Recognition } from "@/lib/speech";
 import { speechLocales, type Dict, type Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { VoiceBars } from "./voice-bars";
 import { Waveform } from "./waveform";
-import { parsePriceList } from "@/lib/demo/price";
 
 type Message = { role: "user" | "assistant"; text: string };
 
@@ -15,6 +13,7 @@ const TYPE_SPEED = 14;
 
 export function DemoChat({
   name,
+  assistantName,
   greeting,
   quickReplies,
   knowledge,
@@ -22,12 +21,14 @@ export function DemoChat({
   labels,
 }: {
   name: string;
+  assistantName?: string;
   greeting: string;
   quickReplies: string[];
   knowledge: string;
   lang: Locale;
   labels: Dict["demo"]["chat"];
 }) {
+  const pill = labels.pill.replace("{name}", assistantName?.trim() || "Klerk");
   const [open, setOpen] = useState(false);
   // First time the chat opens, the mic pulses softly (a few seconds) so people notice they can talk.
   const [micHint, setMicHint] = useState<"idle" | "on" | "done">("idle");
@@ -41,6 +42,7 @@ export function DemoChat({
   const [choices, setChoices] = useState<string[]>([]);
   const [listening, setListening] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const recognition = useRef<Recognition | null>(null);
   const canListen = useSyncExternalStore(
     () => () => {},
@@ -86,6 +88,7 @@ export function DemoChat({
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           name,
+          assistant: assistantName?.trim() || undefined,
           knowledge,
           messages: convo.slice(1).map((m) => ({ role: m.role, content: m.text })),
         }),
@@ -186,8 +189,6 @@ export function DemoChat({
 
   const busy = thinking || pending !== null;
   const showChips = !messages.some((m) => m.role === "user") && !thinking;
-  // A business with a price list gets a pill that says what the chat offers, not just "help".
-  const hasPrices = parsePriceList(knowledge).items.length >= 3;
   const showTip = canListen && showChips && !listening;
   const fresh = messages.length === 0 && pending === null;
 
@@ -200,7 +201,7 @@ export function DemoChat({
             key={q}
             onClick={() => openChat(q)}
             className={cn(
-              "animate-in fade-in slide-in-from-bottom-3 w-72 max-w-[80vw] rounded-2xl bg-white px-4 py-2.5 text-left text-[0.95rem] text-ink shadow-lg ring-1 ring-black/5 transition duration-500 [animation-fill-mode:backwards] hover:brightness-95",
+              "animate-in fade-in slide-in-from-bottom-3 w-fit max-w-72 rounded-2xl bg-white px-4 py-2.5 text-left text-sm text-ink shadow-[0_10px_28px_-8px_rgba(0,0,0,0.4),0_3px_8px_rgba(0,0,0,0.14)] ring-1 ring-black/5 hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-8px_rgba(0,0,0,0.48),0_4px_10px_rgba(0,0,0,0.16)] transition duration-500 [animation-fill-mode:backwards] hover:brightness-95",
               fresh && i === 0 && "[animation-delay:1200ms]",
               fresh && i === 1 && "[animation-delay:1400ms]",
               fresh && i === 2 && "[animation-delay:1600ms]",
@@ -215,7 +216,7 @@ export function DemoChat({
             onClick={() => setBubblesHidden(true)}
             aria-label={labels.close}
             className={cn(
-              "animate-in fade-in flex size-9 items-center justify-center rounded-full bg-white text-ink shadow-lg ring-1 ring-black/10 transition duration-500 [animation-fill-mode:backwards] hover:bg-(--demo-soft)",
+              "animate-in fade-in flex size-9 items-center justify-center rounded-full bg-white text-ink shadow-[0_8px_20px_-6px_rgba(0,0,0,0.4)] ring-1 ring-black/10 transition duration-500 [animation-fill-mode:backwards] hover:bg-(--demo-soft)",
               fresh && "[animation-delay:1900ms]",
             )}
           >
@@ -231,15 +232,20 @@ export function DemoChat({
           <button
             onClick={() => openChat()}
             aria-label={labels.open}
-            className="flex size-16 items-center justify-center rounded-3xl bg-(--demo-brand) text-(--demo-on) shadow-xl shadow-black/25 transition hover:scale-105 md:size-20 md:animate-wiggle motion-reduce:animate-none"
+            className="relative flex items-center gap-2.5 overflow-hidden rounded-full bg-(--demo-brand) px-6 py-3.5 font-semibold whitespace-nowrap text-(--demo-on) shadow-[0_16px_34px_-8px_rgba(0,0,0,0.55),0_5px_12px_rgba(0,0,0,0.25)] ring-1 ring-black/10 hover:shadow-[0_20px_40px_-8px_rgba(0,0,0,0.65),0_6px_14px_rgba(0,0,0,0.28)] transition hover:scale-105"
           >
-            <VoiceBars className="h-7 md:h-9" />
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-y-0 left-0 w-1/3 animate-shimmer bg-linear-to-r from-transparent via-white/50 to-transparent motion-reduce:hidden"
+            />
+            <Sparkles className="relative size-5" />
+            <span className="relative">{pill}</span>
           </button>
         </div>
       </div>
 
         {/* Phone: a small pill at the bottom centre; a tap brings out the bubbles, aligned in one column. */}
-        <div className="fixed bottom-4 left-1/2 z-[70] flex -translate-x-1/2 flex-col items-center gap-2.5 md:hidden">
+        <div className="fixed bottom-4 left-1/2 z-[70] flex w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-col items-center gap-2.5 md:hidden">
           {mobileBubbles &&
             quickReplies.map((q, i) => (
               <button
@@ -249,7 +255,7 @@ export function DemoChat({
                   openChat(q);
                 }}
                 className={cn(
-                  "animate-in fade-in slide-in-from-bottom-8 w-[min(20rem,calc(100vw-2rem))] rounded-2xl bg-white px-4 py-3 text-left text-[0.95rem] text-ink shadow-lg ring-1 ring-black/5 duration-300 [animation-fill-mode:backwards] active:brightness-95",
+                  "animate-in fade-in slide-in-from-bottom-8 w-fit max-w-[min(20rem,calc(100vw-2rem))] rounded-2xl bg-white px-4 py-2.5 text-left text-sm text-ink shadow-[0_10px_28px_-8px_rgba(0,0,0,0.4),0_3px_8px_rgba(0,0,0,0.14)] ring-1 ring-black/5 hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-8px_rgba(0,0,0,0.48),0_4px_10px_rgba(0,0,0,0.16)] duration-300 [animation-fill-mode:backwards] active:brightness-95",
                   // the bubble closest to the pill rises first, the others follow straight up
                   quickReplies.length - 1 - i === 0 && "[animation-delay:0ms]",
                   quickReplies.length - 1 - i === 1 && "[animation-delay:70ms]",
@@ -263,14 +269,14 @@ export function DemoChat({
           <button
             onClick={() => (fresh ? setMobileBubbles((v) => !v) : openChat())}
             aria-label={labels.open}
-            className="animate-in fade-in zoom-in-75 relative flex items-center gap-2.5 overflow-hidden rounded-full bg-(--demo-brand) px-5 py-3.5 font-semibold whitespace-nowrap text-(--demo-on) shadow-xl shadow-black/25 duration-500 [animation-delay:1000ms] [animation-fill-mode:backwards]"
+            className="animate-in fade-in zoom-in-75 relative flex items-center gap-2.5 overflow-hidden rounded-full bg-(--demo-brand) px-5 py-3.5 font-semibold whitespace-nowrap text-(--demo-on) shadow-[0_16px_34px_-8px_rgba(0,0,0,0.55),0_5px_12px_rgba(0,0,0,0.25)] ring-1 ring-black/10 hover:shadow-[0_20px_40px_-8px_rgba(0,0,0,0.65),0_6px_14px_rgba(0,0,0,0.28)] duration-500 [animation-delay:1000ms] [animation-fill-mode:backwards]"
           >
             <span
               aria-hidden
               className="pointer-events-none absolute inset-y-0 left-0 w-1/3 animate-shimmer bg-linear-to-r from-transparent via-white/50 to-transparent motion-reduce:hidden"
             />
-            {mobileBubbles ? <X className="relative size-5" /> : <VoiceBars className="relative h-5" />}
-            <span className="relative">{hasPrices ? labels.pillPrice : labels.pill}</span>
+            {mobileBubbles ? <X className="relative size-5" /> : <Sparkles className="relative size-5" />}
+            <span className="relative">{pill}</span>
           </button>
         </div>
       </>
@@ -338,6 +344,12 @@ export function DemoChat({
                 {c}
               </button>
             ))}
+                <button
+                  onClick={() => inputRef.current?.focus()}
+                  className="animate-in fade-in slide-in-from-bottom-1 rounded-full border border-dashed border-foreground/30 px-3.5 py-1.5 text-sm text-muted-foreground transition hover:border-foreground/50 hover:text-foreground"
+                >
+                  {labels.other}
+                </button>
           </div>
         )}
         {showChips && (
@@ -351,6 +363,12 @@ export function DemoChat({
                 {q}
               </button>
             ))}
+                <button
+                  onClick={() => inputRef.current?.focus()}
+                  className="animate-in fade-in slide-in-from-bottom-1 rounded-full border border-dashed border-foreground/30 px-3.5 py-1.5 text-sm text-muted-foreground transition hover:border-foreground/50 hover:text-foreground"
+                >
+                  {labels.other}
+                </button>
           </div>
         )}
         <div ref={bottomRef} />
@@ -371,6 +389,7 @@ export function DemoChat({
       >
         <div className="flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-full border bg-background px-4 md:min-h-14 md:px-5">
           <input
+            ref={inputRef}
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder={listening ? labels.listening : labels.placeholder}

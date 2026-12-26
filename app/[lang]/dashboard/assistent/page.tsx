@@ -3,7 +3,7 @@ import { Page } from "@/components/design/pages/dashboard-assistent";
 
 export const metadata: Metadata = {
   title: "Mijn Klerk — Klerk AI",
-  description: "Klikbaar ontwerp van de Klerk AI werkruimte: mijn klerk.",
+  description: "De Klerk AI werkruimte: mijn klerk.",
   robots: { index: false, follow: false },
 };
 

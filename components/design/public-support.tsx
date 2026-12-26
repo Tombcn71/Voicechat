@@ -57,7 +57,7 @@ export function PublicSupport({
           </nav>
           <div className="header-actions">
             <Link to="/" hash="website-demo" className="button button-dark header-cta">
-              Probeer met jouw website <ArrowUpRight size={15} />
+              Zie het op jouw website <ArrowUpRight size={15} />
             </Link>
             <button
               className="mobile-toggle"
@@ -78,16 +78,6 @@ export function PublicSupport({
           <h1>{title}</h1>
           <p>{intro}</p>
         </div>
-        {legal && (
-          <aside className="legal-notice">
-            <strong>Concept · Bijgewerkt op 25 december 2026</strong>
-            <p>
-              Dit is een standaardtekst voor het klikbare ontwerp. Vul de bedrijfsgegevens aan en
-              laat de tekst vóór commercieel gebruik controleren en afstemmen op de daadwerkelijke
-              dienst.
-            </p>
-          </aside>
-        )}
         {children}
       </main>
       <footer className="site-footer container">
@@ -97,7 +87,7 @@ export function PublicSupport({
           </Link>
           <Link to="/prijzen">Prijzen</Link>
           <Link to="/" hash="website-demo">
-            Probeer met jouw website
+            Zie het op jouw website
           </Link>
         </div>
         <SupportLinks />

@@ -34,7 +34,7 @@ export function SaasLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname().replace(/^\/(nl|en)/, "").replace(/\/$/, "") || "/dashboard";
   const [open, setOpen] = useState(false);
   const [notifications, setNotifications] = useState(false);
-  const [palette, setPalette] = useState("forest");
+  const palette = "forest";
   return (
     <div className="saas-app" data-palette={palette}>
       <aside className={`saas-sidebar ${open ? "sidebar-open" : ""}`}>
@@ -51,7 +51,7 @@ export function SaasLayout({ children }: { children: ReactNode }) {
           <span className="workspace-avatar">VK</span>
           <span>
             <strong>Van Dijk & Partners</strong>
-            <small>Jouw werkruimte · Demo</small>
+            <small>Jouw werkruimte</small>
           </span>
           <ChevronDown size={15} />
         </button>
@@ -116,7 +116,6 @@ export function SaasLayout({ children }: { children: ReactNode }) {
             </span>
           </div>
           <div className="topbar-actions">
-            <span className="prototype-badge">KLIKBAAR PROTOTYPE</span>
             <button
               className="notification-button"
               aria-label="Meldingen bekijken"
@@ -131,30 +130,11 @@ export function SaasLayout({ children }: { children: ReactNode }) {
         <div className="saas-content">
           {children}
         </div>
-        <footer className="saas-footer">
-          <span>Voorbeeldgegevens · Geen echte AI, accounts of betalingen</span>
-          <div className="palette-options" aria-label="Kleurvarianten">
-            {[
-              { id: "blue", name: "Inktblauw" },
-              { id: "forest", name: "Bosgroen" },
-              { id: "plum", name: "Aubergine" },
-              { id: "sand", name: "Terracotta" },
-            ].map((item) => (
-              <button
-                key={item.id}
-                className={palette === item.id ? "selected" : ""}
-                onClick={() => setPalette(item.id)}
-              >
-                {item.name}
-              </button>
-            ))}
-          </div>
-        </footer>
       </div>
       <Dialog open={notifications} onOpenChange={setNotifications}>
         <DialogContent>
           <DialogTitle>Je werkruimte is bij.</DialogTitle>
-          <DialogDescription>Voorbeeldmeldingen voor Van Dijk & Partners.</DialogDescription>
+          <DialogDescription>Meldingen voor Van Dijk & Partners.</DialogDescription>
           <div className="notification-list">
             <p>
               <CalendarDays size={17} /> Nieuwe kennismaking met Jan de Vries{" "}

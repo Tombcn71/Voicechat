@@ -3,7 +3,7 @@ import { Page } from "@/components/design/pages/dashboard-kennis";
 
 export const metadata: Metadata = {
   title: "Kennisbronnen — Klerk AI",
-  description: "Klikbaar ontwerp van de Klerk AI werkruimte: kennisbronnen.",
+  description: "De Klerk AI werkruimte: kennisbronnen.",
   robots: { index: false, follow: false },
 };
 

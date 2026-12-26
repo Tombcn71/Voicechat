@@ -3,13 +3,15 @@
 import { NavSectors } from "@/components/design/nav-sectors";
 import { PricingFaq } from "@/components/design/pricing-faq";
 import { SupportLinks } from "@/components/design/public-support";
-import { Link } from "@/components/design/link";
+import { Link, useLang } from "@/components/design/link";
+import { AuthActions } from "@/components/home/auth-actions";
 import { useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { Billing } from "@/components/design/saas-screens";
 
 
 function PricingPage() {
+  const lang = useLang() as "nl" | "en";
   const [menuOpen, setMenuOpen] = useState(false);
   return (
     <div className="site-shell public-pricing">
@@ -37,9 +39,7 @@ function PricingPage() {
             </Link>
           </nav>
           <div className="header-actions">
-            <Link to="/inloggen" className="login-button">
-              Inloggen <ArrowUpRight size={13} />
-            </Link>
+            <AuthActions lang={lang} login="Inloggen" />
             <Link to="/" hash="website-demo" className="button button-dark header-cta">
               Probeer gratis <ArrowUpRight size={15} />
             </Link>
@@ -63,18 +63,20 @@ function PricingPage() {
             <em>Ruimte om te groeien.</em>
           </h1>
           <p>
-            Van je eerste slimme website-assistent tot meerdere assistenten voor je team. Vergelijk de
-            pakketten en ontdek wat bij jouw bedrijf past.
+            In elk pakket zit alles: vragen beantwoorden, afspraken, offertes en spraakgesprekken. Je kiest alleen het aantal
+            gesprekken dat bij jouw bedrijf past.
           </p>
-          <span className="status-pill">Klikbaar ontwerp · Voorbeeldprijzen</span>
         </div>
         <Billing publicPage />
+        <p className="pricing-more">
+          Meer gesprekken nodig? <Link to="/contact">Neem contact op</Link>.
+        </p>
         <PricingFaq />
         <section className="public-pricing-help">
           <h2>Eerst zien hoe Klerk op jouw website past?</h2>
-          <p>Vul je website-URL in op de startpagina en bekijk de voorbeelddemo.</p>
+          <p>Vul je website-URL in op de startpagina en zie Klerk op je eigen website.</p>
           <Link to="/" hash="website-demo" className="button button-dark">
-            Probeer met jouw website <ArrowUpRight size={16} />
+            Zie het op jouw website <ArrowUpRight size={16} />
           </Link>
         </section>
       </main>

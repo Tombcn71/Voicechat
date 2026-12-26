@@ -24,7 +24,6 @@ export function WebsitePreview({
           <Globe2 size={11} />
           {domain}
         </span>
-        <span className="browser-demo">VOORBEELD</span>
       </div>
       <div className="website-stage">
         <div className="sample-site">
@@ -85,11 +84,6 @@ export function WebsitePreview({
             <span>Vraag het Klerk</span>
           </button>
         </div>
-      </div>
-      <div className="website-preview-note">
-        {expanded
-          ? "UI-voorbeeld bij jouw URL · Geen echte screenshot of live AI"
-          : "Zo verschijnt Klerk op je website · Voorbeeldontwerp"}
       </div>
     </div>
   );

@@ -1,29 +1,30 @@
 import Link from "next/link";
 import {
   ArrowUpRight,
+  Briefcase,
+  Calculator,
   CalendarDays,
   Check,
   CircleHelp,
-  Clock3,
   FileText,
   Globe,
+  GraduationCap,
+  Wrench,
   MessageSquare,
   Plus,
   ShieldCheck,
   Sparkles,
-  Users,
 } from "lucide-react";
 import type { Locale } from "@/lib/i18n";
-import { homeCopy } from "@/lib/i18n/home";
+import { homeCopy, sectorHref } from "@/lib/i18n/home";
 import { ChatWidget } from "@/components/landing/chat-widget";
 import { getDictionary } from "@/lib/i18n";
 import { HeroUrlForm } from "./hero-url-form";
 import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
-import { WebsitePreview } from "@/components/design/website-preview";
 import { localePath } from "@/lib/i18n/path";
 
-const stripIcons = [MessageSquare, CalendarDays, FileText, Users, Clock3];
+const sectorIcons = [Calculator, Briefcase, GraduationCap, Wrench];
 const stepIcons = [Globe, Sparkles, MessageSquare];
 const featureIcons = [MessageSquare, CalendarDays, FileText];
 
@@ -36,52 +37,43 @@ export function HomePage({ lang }: { lang: Locale }) {
       <div className="site-shell">
         <SiteHeader copy={c} lang={lang} />
         <main>
-          <section className="hero">
-            <div className="container hero-grid">
-              <div className="hero-copy">
-                <div className="eyebrow hero-eyebrow">
-                  <span className="status-dot" /> {c.hero.eyebrow}
-                </div>
-                <h1>
-                  {c.hero.titleA}
-                  <br />
-                  {c.hero.titleB}
-                  <br />
-                  <span>
-                    <em>{c.hero.titleC}</em>
-                  </span>
-                </h1>
-                <p className="hero-description">{c.hero.body}</p>
-                <HeroUrlForm copy={c.hero} lang={lang} />
-                <p className="url-demo-caption">
-                  {c.hero.caption} <span>{c.hero.captionFree}</span>
-                </p>
-                <div className="trial-note">
-                  <Check size={13} />
-                  {c.hero.note[0]} <span /> {c.hero.note[1]}
-                </div>
+          <section className="hero hero-centered">
+            <div className="container">
+              <div className="eyebrow hero-eyebrow">
+                <span className="status-dot" /> {c.hero.eyebrow}
               </div>
-              <div className="hero-visual">
-                <div className="visual-orbit" />
-                <div className="website-visual-label">
-                  <span className="status-dot" /> {c.hero.visualLabel}
-                </div>
-                <WebsitePreview />
-                <div className="visual-caption">
-                  <span className="caption-line" />
-                  <span>{c.hero.caption2}</span>
-                  <Sparkles size={13} />
-                </div>
+              <h1>
+                {c.hero.titleA}
+                <br />
+                {c.hero.titleB} <span><em>{c.hero.titleC}</em></span>
+              </h1>
+              <p className="hero-description">{c.hero.body}</p>
+              <HeroUrlForm copy={c.hero} lang={lang} />
+              <p className="url-demo-caption">
+                {c.hero.caption} <span>{c.hero.captionFree}</span>
+              </p>
+              <div className="trial-note">
+                <Check size={13} />
+                {c.hero.note[0]} <span /> {c.hero.note[1]}
               </div>
             </div>
-            <div className="container capability-strip">
-              <span>{c.strip.label}</span>
-              {c.strip.items.map((label, i) => {
-                const Icon = stripIcons[i] ?? MessageSquare;
+          </section>
+
+          <section id="voor-wie" className="container sector-pills-section">
+            <h2>
+              {c.sectorPills.titleA}
+              <br />
+              {c.sectorPills.titleB} <em>{c.sectorPills.titleC}</em>
+            </h2>
+            <div className="sector-pills">
+              {c.sectors.items.map((sector, i) => {
+                const Icon = sectorIcons[i] ?? Briefcase;
                 return (
-                  <div key={label}>
-                    <Icon size={17} /> {label}
-                  </div>
+                  <Link key={sector.slug} href={sectorHref(lang, sector.slug)} className="sector-pill">
+                    <Icon size={20} />
+                    {sector.name}
+                    <ArrowUpRight size={15} />
+                  </Link>
                 );
               })}
             </div>
@@ -262,7 +254,6 @@ export function HomePage({ lang }: { lang: Locale }) {
                     <b>{item.badge}</b>
                   </div>
                 ))}
-                <div className="dashboard-example">{c.dashboard.example}</div>
               </div>
             </div>
           </section>

@@ -25,7 +25,9 @@ export function SectorChatDemo({
   const [shown, setShown] = useState<IntakeTurn[]>([]);
   const [index, setIndex] = useState(0);
   const [chars, setChars] = useState(0);
-  const [step, setStep] = useState<"type" | "think" | "pause">("type");
+  // Klerk opens the conversation: it shows the typing dots first, then types its introduction.
+  const firstStep = turns[0]?.from === "klerk" ? "think" : "type";
+  const [step, setStep] = useState<"type" | "think">(firstStep);
   const [leadShown, setLeadShown] = useState(false);
   const body = useRef<HTMLDivElement>(null);
 
@@ -45,7 +47,7 @@ export function SectorChatDemo({
           setLeadShown(false);
           setIndex(0);
           setChars(0);
-          setStep("type");
+          setStep(firstStep);
         });
     } else if (turn) {
       if (step === "think") {
@@ -65,7 +67,7 @@ export function SectorChatDemo({
       }
     }
     return () => clearTimeout(id);
-  }, [index, chars, step, finished, leadShown, turn, visitorTurn, turns]);
+  }, [index, chars, step, finished, leadShown, turn, visitorTurn, turns, firstStep]);
 
   useEffect(() => {
     body.current?.scrollTo({ top: body.current.scrollHeight, behavior: "smooth" });

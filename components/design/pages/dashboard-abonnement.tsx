@@ -1,9 +1,15 @@
 "use client";
 
-import { SaasScreen } from "@/components/design/saas-screens";
+import { SaasScreen, type BillingAccount } from "@/components/design/saas-screens";
 
-export function Page() {
-  return (
-    <SaasScreen screen="billing" />
-  );
+export function Page({
+  account,
+  preselect,
+  notice,
+}: {
+  account: BillingAccount | null;
+  preselect?: { plan: string; interval: "month" | "year" };
+  notice?: "success" | "cancelled" | null;
+}) {
+  return <SaasScreen screen="billing" billing={{ account, preselect, notice }} />;
 }

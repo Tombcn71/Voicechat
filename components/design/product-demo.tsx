@@ -42,7 +42,6 @@ export function ProductDemo({ expanded = false }: { expanded?: boolean }) {
   const [sent, setSent] = useState("");
   const [booked, setBooked] = useState("");
   const example = examples[selected] ?? examples[0]!;
-  const Icon = example.icon;
 
   useEffect(() => {
     if (!auto) return;
@@ -92,7 +91,6 @@ export function ProductDemo({ expanded = false }: { expanded?: boolean }) {
             </span>
           </div>
         </div>
-        <span className="demo-badge">INTERACTIEVE DEMO</span>
       </div>
       <div className="demo-conversation" aria-live="polite">
         <div className="demo-day">Een gesprek, minder werk.</div>
@@ -137,7 +135,7 @@ export function ProductDemo({ expanded = false }: { expanded?: boolean }) {
                 </span>
               </>
             ) : sent ? (
-              "Dit is een voorbeelddemo. Een echte Klerk gebruikt de informatie van jouw bedrijf om deze vraag te beantwoorden. Probeer hieronder ook een voorbeeldvraag."
+              "Goede vraag! Vul bovenaan je website-adres in, dan beantwoord ik dit met de informatie van jouw bedrijf."
             ) : (
               example.answer
             )}
@@ -154,11 +152,11 @@ export function ProductDemo({ expanded = false }: { expanded?: boolean }) {
             <span className={done ? "bubble-time" : "bubble-time pending"}>09:42</span>
           </div>
         </div>
-        <div className={done ? "demo-outcome" : "demo-outcome pending"}>
-          <span>
-            <Icon size={13} />
-            {booked && selected === 1 ? `Voorbeeldafspraak: ${booked}` : example.label}
-          </span>
+        <div
+          role="img"
+          aria-label={booked && selected === 1 ? `Afspraak: ${booked}` : example.label}
+          className={done ? "demo-outcome check-only" : "demo-outcome check-only pending"}
+        >
           <Check size={13} />
         </div>
       </div>

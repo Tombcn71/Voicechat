@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DM_Sans, Inter, Instrument_Serif } from "next/font/google";
+import { ClerkProvider } from "@clerk/nextjs";
+import { nlNL } from "@clerk/localizations";
 import "../globals.css";
 import "@/components/home/home.css";
 import { getDictionary, hasLocale, locales } from "@/lib/i18n";
@@ -29,7 +31,19 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
 
   return (
     <html lang={lang} className={`${inter.variable} ${dmSans.variable} ${instrumentSerif.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ? (
+          <ClerkProvider
+            localization={lang === "nl" ? { ...nlNL, formFieldInputPlaceholder__signUpPassword: "Kies een wachtwoord" } : undefined}
+            signInUrl={lang === "nl" ? "/inloggen" : "/en/inloggen"}
+            signUpUrl={lang === "nl" ? "/aanmelden" : "/en/aanmelden"}
+          >
+            {children}
+          </ClerkProvider>
+        ) : (
+          children
+        )}
+      </body>
     </html>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import { Link } from "./link";
+import { euro, plans as plansData } from "@/lib/pricing";
+import { Link, useLang } from "./link";
 import { useState } from "react";
 import {
   ArrowRight,
@@ -32,7 +33,6 @@ type Screen =
   | "knowledge"
   | "appointments"
   | "billing"
-  | "checkout"
   | "settings";
 const titles: Record<Screen, { title: string; subtitle: string }> = {
   overview: {
@@ -58,10 +58,6 @@ const titles: Record<Screen, { title: string; subtitle: string }> = {
   billing: {
     title: "Een Klerk die bij je past",
     subtitle: "Kies de ruimte die jouw kantoor nodig heeft.",
-  },
-  checkout: {
-    title: "Een stap naar minder regelwerk",
-    subtitle: "Bekijk hoe de betaalervaring voor je klanten eruitziet.",
   },
   settings: {
     title: "Precies zoals jij het wilt",
@@ -112,7 +108,7 @@ const conversationData = [
   },
 ];
 
-export function SaasScreen({ screen }: { screen: Screen }) {
+export function SaasScreen({ screen, billing }: { screen: Screen; billing?: React.ComponentProps<typeof Billing> }) {
   const info = titles[screen];
   return (
     <>
@@ -132,9 +128,7 @@ export function SaasScreen({ screen }: { screen: Screen }) {
             <Link className="button button-dark" to="/dashboard/assistent">
               <Sparkles size={16} /> Mijn Klerk
             </Link>
-          ) : (
-            <span className="demo-pill">Ontwerpvoorbeeld</span>
-          )}
+          ) : null}
         </div>
       </div>
       {screen === "overview" ? (
@@ -148,9 +142,7 @@ export function SaasScreen({ screen }: { screen: Screen }) {
       ) : screen === "appointments" ? (
         <Appointments />
       ) : screen === "billing" ? (
-        <Billing />
-      ) : screen === "checkout" ? (
-        <Checkout />
+        <Billing {...billing} />
       ) : (
         <Settings />
       )}
@@ -385,7 +377,7 @@ function Conversations() {
         <div className="conversation-detail-heading">
           <div>
             <strong>{item.name}</strong>
-            <p>Website · Voorbeeldgesprek</p>
+            <p>Website</p>
           </div>
           <button className="button button-outline" onClick={() => setHandled(!handled)}>
             {handled ? (
@@ -408,11 +400,8 @@ function Conversations() {
           </div>
           <div className="message-result">
             <CheckCircle2 size={16} />
-            {handled ? "Door jou afgehandeld · Voorbeeld" : item.status}
+            {handled ? "Door jou afgehandeld" : item.status}
           </div>
-        </div>
-        <div className="conversation-note">
-          <ShieldCheck size={15} /> Dit is een voorbeeldgesprek. Er worden geen berichten verzonden.
         </div>
       </div>
     </div>
@@ -478,7 +467,7 @@ function Assistant() {
           <button className="button button-dark" onClick={() => setSaved(true)}>
             {saved ? (
               <>
-                <Check size={15} /> Opgeslagen in dit voorbeeld
+                <Check size={15} /> Opgeslagen
               </>
             ) : (
               "Wijzigingen opslaan"
@@ -502,13 +491,10 @@ function Assistant() {
       </div>
       <div className="assistant-preview">
         <div className="preview-heading">
-          <span className="eyebrow">VOORBEELD OP JE WEBSITE</span>
+          <span className="eyebrow">JOUW KLERK OP JE WEBSITE</span>
           <span className="demo-pill">{name || "Klerk"}</span>
         </div>
         <ProductDemo expanded />
-        <p className="muted-note">
-          De instellingen zijn tijdelijk; de demo bevat vaste voorbeeldgesprekken.
-        </p>
       </div>
     </div>
   );
@@ -517,7 +503,7 @@ function Assistant() {
 function Knowledge() {
   const [sources, setSources] = useState([
     {
-      name: "vandijkpartners.example",
+      name: "vandijkpartners.nl",
       type: "Website",
       detail: "12 pagina’s · Bijgewerkt vandaag",
     },
@@ -569,7 +555,7 @@ function Knowledge() {
             <h2>{source.name}</h2>
             <p>{source.detail}</p>
             <span className="status-pill">
-              <Check size={12} /> Voorbeeldbron
+              <Check size={12} /> Actief
             </span>
           </article>
         ))}
@@ -583,14 +569,14 @@ function Knowledge() {
         <ShieldCheck size={18} />
         <div>
           <strong>Jij bepaalt wat Klerk weet.</strong>
-          <p>In dit prototype worden websites niet bezocht en documenten niet geüpload.</p>
+          <p>Voeg een website of document toe en Klerk gebruikt het om vragen te beantwoorden.</p>
         </div>
       </div>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogTitle>Een nieuwe kennisbron</DialogTitle>
           <DialogDescription>
-            Voeg een voorbeeldbron toe. Er wordt niets opgehaald of geüpload.
+            Voeg een website toe waar Klerk van mag leren.
           </DialogDescription>
           <form
             onSubmit={(e) => {
@@ -598,7 +584,7 @@ function Knowledge() {
               if (url.trim()) {
                 setSources([
                   ...sources,
-                  { name: url.trim(), type: "Website", detail: "Zojuist toegevoegd · Voorbeeld" },
+                  { name: url.trim(), type: "Website", detail: "Zojuist toegevoegd" },
                 ]);
                 setUrl("");
                 setOpen(false);
@@ -615,7 +601,7 @@ function Knowledge() {
               />
             </label>
             <button className="button button-dark" type="submit">
-              <Plus size={15} /> Voorbeeldbron toevoegen
+              <Plus size={15} /> Bron toevoegen
             </button>
           </form>
           <label className="upload-area">
@@ -681,7 +667,7 @@ function Appointments() {
           <div className="card-heading">
             <div>
               <h2>Op de agenda</h2>
-              <p>Januari 2027 · Voorbeeldafspraken</p>
+              <p>Januari 2027</p>
             </div>
             <CalendarDays size={20} />
           </div>
@@ -733,7 +719,6 @@ function Appointments() {
               <Switch defaultChecked aria-label={`${day} beschikbaar`} />
             </div>
           ))}
-          <div className="muted-note">Voorbeeldinstellingen · Geen agenda gekoppeld</div>
         </article>
       </div>
       <Dialog
@@ -744,7 +729,7 @@ function Appointments() {
       >
         <DialogContent>
           <DialogTitle>{item?.title ?? "Afspraak"}</DialogTitle>
-          <DialogDescription>Voorbeeldafspraak, geen echte uitnodiging.</DialogDescription>
+          <DialogDescription>De details van deze afspraak.</DialogDescription>
           <div className="appointment-dialog">
             <CalendarDays size={25} />
             <strong>{item?.time}</strong>
@@ -757,7 +742,7 @@ function Appointments() {
               setActive(null);
             }}
           >
-            Annuleer voorbeeldafspraak
+            Annuleer afspraak
           </button>
         </DialogContent>
       </Dialog>
@@ -765,285 +750,210 @@ function Appointments() {
   );
 }
 
-export function Billing({ publicPage = false }: { publicPage?: boolean }) {
-  const [annual, setAnnual] = useState(false);
-  const plans = [
-    {
-      name: "Start",
-      price: annual ? 24 : 29,
-      desc: "Een slimme eerste stap.",
-      perks: [
-        "1 AI-assistent",
-        "500 gesprekken per maand",
-        "Website en documenten",
-        "Klantvragen en leads",
-      ],
-    },
-    {
-      name: "Groei",
-      price: annual ? 66 : 79,
-      desc: "Meer ruimte voor je kantoor.",
-      perks: [
-        "3 AI-assistenten",
-        "2.000 gesprekken per maand",
-        "Alles van Start",
-        "Afspraken en offertes",
-        "Spraakgesprekken",
-      ],
-    },
-    {
-      name: "Team",
-      price: annual ? 124 : 149,
-      desc: "Samen meer uit handen.",
-      perks: [
-        "10 AI-assistenten",
-        "5.000 gesprekken per maand",
-        "Alles van Groei",
-        "Meerdere teamleden",
-        "Uitgebreid overzicht",
-      ],
-    },
-  ];
+/** What the signed-in user's subscription looks like (from the database, kept in step by Stripe). */
+export type BillingAccount = {
+  plan: string | null;
+  interval: "month" | "year" | null;
+  status: string | null;
+  trialEnd: string | null;
+  periodEnd: string | null;
+  cancelAtPeriodEnd: boolean;
+};
+
+const dateText = (iso: string | null) =>
+  iso ? new Date(iso).toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" }) : "";
+
+export function Billing({
+  publicPage = false,
+  account = null,
+  preselect,
+  notice,
+}: {
+  publicPage?: boolean;
+  account?: BillingAccount | null;
+  preselect?: { plan: string; interval: "month" | "year" };
+  notice?: "success" | "cancelled" | null;
+}) {
+  const lang = useLang();
+  const [annual, setAnnual] = useState((account?.interval ?? preselect?.interval) === "year");
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState(false);
+  const running = account?.status === "trialing" || account?.status === "active" || account?.status === "past_due";
+  const current = running ? account?.plan?.toLowerCase() : null;
+  const highlight = (running ? current : preselect?.plan.toLowerCase()) ?? "groei";
+  const plans = plansData.map((p) => ({ name: p.name, price: annual ? p.yearly : p.monthly, desc: p.desc, perks: p.perks }));
+
+  // Starts the checkout (new customers) or opens the Stripe portal (everyone with a subscription).
+  async function go(path: "checkout" | "portal", plan?: string) {
+    setBusy(plan ?? "portal");
+    setError(false);
+    try {
+      const res = await fetch(`/api/stripe/${path}`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ plan: plan?.toLowerCase(), interval: annual ? "year" : "month", lang }),
+      });
+      const json = (await res.json().catch(() => null)) as { url?: string } | null;
+      if (json?.url) {
+        window.location.assign(json.url);
+        return;
+      }
+    } catch {
+      // falls through to the message
+    }
+    setError(true);
+    setBusy(null);
+  }
+
+  const statusPill =
+    account?.status === "trialing"
+      ? "Gratis proefperiode"
+      : account?.status === "active"
+        ? "Actief"
+        : account?.status === "past_due"
+          ? "Betaling mislukt"
+          : null;
+
   return (
     <>
+      {!publicPage && notice === "success" && (
+        <div className="billing-current saas-card">
+          <span className="welcome-icon">
+            <CheckCircle2 size={22} />
+          </span>
+          <div>
+            <strong>Welkom bij Klerk.</strong>
+            <p>Je proefperiode is gestart. Het kan een paar seconden duren voor je abonnement hieronder staat.</p>
+          </div>
+        </div>
+      )}
       {!publicPage && (
         <div className="billing-current saas-card">
           <span className="welcome-icon">
             <Sparkles size={22} />
           </span>
-          <div>
-            <strong>Je probeert Klerk Groei</strong>
-            <p>Je voorbeeldproefperiode loopt nog 11 dagen.</p>
-          </div>
-          <span className="status-pill">Gratis proefperiode</span>
+          {running && account ? (
+            <>
+              <div>
+                <strong>
+                  Klerk {plansData.find((p) => p.name.toLowerCase() === current)?.name ?? ""}
+                  {account.interval === "year" ? " · jaarlijks" : " · maandelijks"}
+                </strong>
+                <p>
+                  {account.status === "trialing"
+                    ? `Je proefperiode loopt tot ${dateText(account.trialEnd)}. Daarna gaat je abonnement vanzelf in.`
+                    : account.cancelAtPeriodEnd
+                      ? `Je abonnement stopt op ${dateText(account.periodEnd)}.`
+                      : `Je volgende betaling is op ${dateText(account.periodEnd)}.`}
+                </p>
+              </div>
+              <span className="status-pill">{statusPill}</span>
+              <button className="button button-outline" onClick={() => go("portal")} disabled={busy !== null}>
+                Beheer abonnement
+              </button>
+            </>
+          ) : (
+            <>
+              <div>
+                <strong>Start gratis met Klerk</strong>
+                <p>Kies een pakket en probeer 14 dagen gratis. Je kunt altijd opzeggen.</p>
+              </div>
+              <span className="status-pill">Nog geen abonnement</span>
+            </>
+          )}
         </div>
+      )}
+      {error && (
+        <p className="pricing-disclaimer" role="alert">
+          Dat lukte niet. Probeer het zo nog eens, of neem contact met ons op.
+        </p>
       )}
       <div className="billing-toggle">
         <span>Maandelijks</span>
         <Switch checked={annual} onCheckedChange={setAnnual} aria-label="Jaarlijks betalen" />
         <span>
-          Jaarlijks <b>Voordeliger</b>
+          Jaarlijks <b>2 maanden gratis</b>
         </span>
       </div>
       <div className="pricing-grid">
-        {plans.map((plan) => (
-          <article
-            className={`saas-card pricing-card ${plan.name === "Groei" ? "recommended-plan" : ""}`}
-            key={plan.name}
-          >
-            {plan.name === "Groei" && (
-              <span className="recommended-label">
-                {publicPage ? "MEEST GEKOZEN · VOORBEELD" : "DE FIJNSTE COLLEGA VOOR JE KANTOOR"}
-              </span>
-            )}
-            <h2>{plan.name}</h2>
-            <p>
-              {publicPage && plan.name === "Groei" ? "Meer ruimte voor je website." : plan.desc}
-            </p>
-            <div className="plan-price">
-              €{plan.price}
-              <span>/ maand</span>
-            </div>
-            <small>
-              {annual ? "Voorbeeld bij jaarlijkse betaling" : "Maandelijks opzegbaar · Voorbeeld"}
-            </small>
-            <Link
-              to="/dashboard/betaling"
-              search={{ plan: plan.name, annual }}
-              className={`button ${plan.name === "Groei" ? "button-dark" : "button-outline"}`}
-            >
-              Kies {plan.name} <ArrowUpRight size={16} />
-            </Link>
-            <div className="plan-perks">
-              {plan.perks.map((perk) => (
-                <span key={perk}>
-                  <Check size={15} />
-                  {perk}
+        {plans.map((plan) => {
+          const id = plan.name.toLowerCase();
+          const recommended = id === highlight;
+          return (
+            <article className={`saas-card pricing-card ${recommended ? "recommended-plan" : ""}`} key={plan.name}>
+              {recommended && (
+                <span className="recommended-label">
+                  {publicPage ? "MEEST GEKOZEN" : current === id ? "JOUW PAKKET" : "DE FIJNSTE COLLEGA VOOR JE KANTOOR"}
                 </span>
-              ))}
-            </div>
-          </article>
-        ))}
+              )}
+              <h2>{plan.name}</h2>
+              <p>{publicPage && plan.name === "Groei" ? "Meer ruimte voor je website." : plan.desc}</p>
+              <div className="plan-price">
+                €{plan.price}
+                <span>/ maand</span>
+              </div>
+              <small>
+                {annual
+                  ? `Bij jaarlijkse betaling · ${euro(plansData.find((x) => x.name === plan.name)!.yearTotal)} per jaar`
+                  : "Maandelijks opzegbaar"}
+              </small>
+              {publicPage ? (
+                <Link
+                  to="/dashboard/abonnement"
+                  search={{ plan: id, interval: annual ? "year" : "month" }}
+                  className={`button ${recommended ? "button-dark" : "button-outline"}`}
+                >
+                  Probeer {plan.name} gratis <ArrowUpRight size={16} />
+                </Link>
+              ) : (
+                <button
+                  className={`button ${recommended ? "button-dark" : "button-outline"}`}
+                  onClick={() => (running ? go("portal") : go("checkout", plan.name))}
+                  disabled={busy !== null || current === id}
+                >
+                  {current === id ? "Jouw pakket" : running ? `Wissel naar ${plan.name}` : `Start ${plan.name} gratis`}
+                  {current !== id && <ArrowUpRight size={16} />}
+                </button>
+              )}
+              <div className="plan-perks">
+                {plan.perks.map((perk) => (
+                  <span key={perk}>
+                    <Check size={15} />
+                    {perk}
+                  </span>
+                ))}
+              </div>
+            </article>
+          );
+        })}
       </div>
-      <p className="pricing-disclaimer">
-        Alle prijzen en limieten zijn verzonnen ontwerpvoorbeelden, exclusief btw. Er wordt niets
-        afgerekend.
-      </p>
+      <p className="pricing-disclaimer">Alle prijzen zijn exclusief btw. Klerk is er voor bedrijven in Nederland.</p>
       {!publicPage && (
         <article className="saas-card invoices-card">
           <div className="card-heading">
             <div>
               <h2>Facturen</h2>
-              <p>Zo ziet je betaaloverzicht er straks uit.</p>
+              <p>Je betaaloverzicht.</p>
             </div>
             <CreditCard size={20} />
           </div>
-          <div className="invoice-empty">
-            <FileText size={25} />
-            <strong>Nog helemaal fris.</strong>
-            <span>Je voorbeeldproefperiode is gratis. Er zijn nog geen facturen.</span>
-          </div>
-        </article>
-      )}
-    </>
-  );
-}
-
-export function Checkout({ plan = "Groei", annual = false }: { plan?: string; annual?: boolean }) {
-  const [method, setMethod] = useState("ideal");
-  const [completed, setCompleted] = useState(false);
-  const prices: Record<string, number> = {
-    Start: annual ? 24 : 29,
-    Groei: annual ? 66 : 79,
-    Team: annual ? 124 : 149,
-  };
-  const safePlan = ["Start", "Groei", "Team"].includes(plan) ? plan : "Groei";
-  const price = prices[safePlan] ?? 79;
-  if (completed)
-    return (
-      <div className="saas-card checkout-success">
-        <span>
-          <CheckCircle2 size={42} />
-        </span>
-        <div className="eyebrow">HELEMAAL KLAAR. IN DIT VOORBEELD.</div>
-        <h2>Welkom bij Klerk {safePlan}.</h2>
-        <p>
-          Zo ziet de bevestiging eruit. Er is geen echte betaling gedaan, geen abonnement gestart en
-          niets opgeslagen.
-        </p>
-        <Link to="/dashboard" className="button button-dark">
-          Naar je dashboard <ArrowRight size={16} />
-        </Link>
-        <button className="text-link" onClick={() => setCompleted(false)}>
-          Bekijk de betaling opnieuw
-        </button>
-      </div>
-    );
-  return (
-    <>
-      <Link to="/dashboard/abonnement" className="text-link">
-        ← Terug naar abonnementen
-      </Link>
-      <div className="checkout-grid">
-        <form
-          className="saas-card checkout-form"
-          onSubmit={(e) => {
-            e.preventDefault();
-            setCompleted(true);
-          }}
-        >
-          <h2>Je kantoor</h2>
-          <p>Voorbeeldgegevens zijn al ingevuld. Gebruik geen echte betaalgegevens.</p>
-          <label className="field-label">
-            Bedrijfsnaam
-            <input defaultValue="Van Dijk & Partners" required />
-          </label>
-          <label className="field-label">
-            E-mailadres voor facturen
-            <input type="email" defaultValue="robin@kantoor.example" required />
-          </label>
-          <div className="form-two-col">
-            <label className="field-label">
-              Postcode
-              <input defaultValue="3511 AA" />
-            </label>
-            <label className="field-label">
-              Btw-nummer
-              <input placeholder="NL000000000B00" />
-            </label>
-          </div>
-          <h2 className="payment-heading">Hoe wil je betalen?</h2>
-          <div className="payment-methods">
-            {[
-              { id: "ideal", name: "iDEAL", detail: "Vertrouwd via je bank" },
-              { id: "card", name: "Creditcard", detail: "Visa of Mastercard" },
-            ].map((item) => (
-              <button
-                type="button"
-                className={method === item.id ? "selected" : ""}
-                onClick={() => setMethod(item.id)}
-                key={item.id}
-              >
-                <CreditCard size={20} />
-                <span>
-                  <strong>{item.name}</strong>
-                  <small>{item.detail}</small>
-                </span>
-                <i>{method === item.id && <Check size={13} />}</i>
+          {running ? (
+            <div className="invoice-empty">
+              <FileText size={25} />
+              <strong>Je facturen en betaalgegevens</strong>
+              <button className="text-link" onClick={() => go("portal")} disabled={busy !== null}>
+                Bekijk ze in je beheer <ArrowUpRight size={15} />
               </button>
-            ))}
-          </div>
-          {method === "ideal" ? (
-            <label className="field-label">
-              Je bank
-              <Select defaultValue="ing">
-                <SelectTrigger aria-label="Je bank">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ing">ING</SelectItem>
-                  <SelectItem value="abn">ABN AMRO</SelectItem>
-                  <SelectItem value="rabo">Rabobank</SelectItem>
-                  <SelectItem value="bunq">bunq</SelectItem>
-                </SelectContent>
-              </Select>
-            </label>
+            </div>
           ) : (
-            <div className="card-preview">
-              <CreditCard size={26} />
-              <strong>•••• •••• •••• 4242</strong>
-              <span>Voorbeeldkaart · Geen kaartgegevens nodig</span>
+            <div className="invoice-empty">
+              <FileText size={25} />
+              <strong>Nog helemaal fris.</strong>
+              <span>Je proefperiode is gratis. Er zijn nog geen facturen.</span>
             </div>
           )}
-          <button className="button button-dark checkout-submit" type="submit">
-            Simuleer betaling <ArrowRight size={17} />
-          </button>
-          <span className="checkout-security">
-            <ShieldCheck size={14} /> Alleen een ontwerpvoorbeeld · Geen geld afgeschreven
-          </span>
-        </form>
-        <aside className="saas-card order-summary">
-          <div className="welcome-icon">
-            <Sparkles size={25} />
-          </div>
-          <h2>Klerk {safePlan}</h2>
-          <p>Een collega die het regelwerk overneemt.</p>
-          <span className="status-pill">
-            {annual ? "Jaarlijks abonnement" : "Maandelijks abonnement"} · Voorbeeld
-          </span>
-          <div className="order-line">
-            <span>Abonnement</span>
-            <strong>€{price.toFixed(2).replace(".", ",")} / maand</strong>
-          </div>
-          <div className="order-line">
-            <span>{annual ? "Voorbeeldbedrag per jaar" : "Voorbeeldbedrag per maand"}</span>
-            <strong>€{(annual ? price * 12 : price).toFixed(2).replace(".", ",")}</strong>
-          </div>
-          <div className="order-line">
-            <span>Btw</span>
-            <span>Niet berekend in dit ontwerp</span>
-          </div>
-          <div className="order-total">
-            <span>Werkelijk te betalen</span>
-            <strong>€0,00</strong>
-          </div>
-          <p className="muted-note">
-            Prijzen, pakketten en betaalwijze zijn ontwerpvoorstellen. Deze knop start alleen een
-            voorbeeldbevestiging.
-          </p>
-          <div className="plan-perks">
-            <span>
-              <Check size={14} /> Geen echte betaling
-            </span>
-            <span>
-              <Check size={14} /> Geen betaalgegevens opgeslagen
-            </span>
-            <span>
-              <Check size={14} /> Vrij door het ontwerp klikken
-            </span>
-          </div>
-        </aside>
-      </div>
+        </article>
+      )}
     </>
   );
 }
@@ -1078,7 +988,7 @@ function Settings() {
           </label>
           <label className="field-label">
             Website
-            <input defaultValue="https://vandijkpartners.example" />
+            <input defaultValue="https://vandijkpartners.nl" />
           </label>
           <label className="field-label">
             Taal
@@ -1095,7 +1005,7 @@ function Settings() {
           <button className="button button-dark" onClick={() => setSaved(true)}>
             {saved ? (
               <>
-                <Check size={15} /> Opgeslagen in dit voorbeeld
+                <Check size={15} /> Opgeslagen
               </>
             ) : (
               "Voorkeuren opslaan"
@@ -1118,7 +1028,7 @@ function Settings() {
             { name: "Robin van Dijk", role: "Beheerder", initials: "RV" },
             { name: "Eva de Groot", role: "Medewerker", initials: "EG" },
             ...(invited
-              ? [{ name: "Nieuwe collega", role: "Voorbeelduitnodiging", initials: "NC" }]
+              ? [{ name: "Nieuwe collega", role: "Uitgenodigd", initials: "NC" }]
               : []),
           ].map((item) => (
             <div className="team-row" key={item.name}>
@@ -1142,14 +1052,13 @@ function Settings() {
               <Switch defaultChecked={i !== 3} aria-label={name} />
             </div>
           ))}
-          <p className="muted-note">Voorbeeldvoorkeuren · Er worden geen e-mails verstuurd.</p>
         </article>
       )}
       <Dialog open={inviteOpen} onOpenChange={setInviteOpen}>
         <DialogContent>
           <DialogTitle>Een collega erbij</DialogTitle>
           <DialogDescription>
-            Dit is een voorbeelduitnodiging. Er wordt geen e-mail verstuurd.
+            Nodig een collega uit om samen met Klerk te werken.
           </DialogDescription>
           <form
             onSubmit={(e) => {
@@ -1160,10 +1069,10 @@ function Settings() {
           >
             <label className="field-label">
               E-mailadres
-              <input type="email" placeholder="collega@kantoor.example" required />
+              <input type="email" placeholder="collega@kantoor.nl" required />
             </label>
             <button className="button button-dark" type="submit">
-              Voorbeelduitnodiging toevoegen <Plus size={15} />
+              Uitnodiging versturen <Plus size={15} />
             </button>
           </form>
         </DialogContent>

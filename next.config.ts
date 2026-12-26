@@ -23,14 +23,14 @@ const nextConfig: NextConfig = {
     ];
   },
   async redirects() {
-    const sectors = ["administratiekantoren", "adviesbureaus", "opleidingsinstituten"];
+    const sectors = ["administratiekantoren", "adviesbureaus", "opleidingsinstituten", "installatiebedrijven"];
     const old: Record<string, string> = {
       gestorias: "administratiekantoren",
       inmobiliarias: "adviesbureaus",
       formacion: "opleidingsinstituten",
-      instaladores: "adviesbureaus",
+      instaladores: "installatiebedrijven",
       makelaars: "adviesbureaus",
-      installateurs: "adviesbureaus",
+      installateurs: "installatiebedrijven",
       ...Object.fromEntries(sectors.map((s) => [s, s])),
     };
     return [

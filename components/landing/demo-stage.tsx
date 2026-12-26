@@ -26,6 +26,9 @@ function themeVars(brand: string | null) {
   };
 }
 
+// A question about costs never leads: information about the business comes first.
+const isAboutCost = (q: string) => /tarie|prijs|prijz|kost|precio|tarifa|price|pricing|cost|fees|rates|honorar/i.test(q);
+
 export function DemoStage({
   data,
   lang,
@@ -101,8 +104,9 @@ export function DemoStage({
       <DemoChat
         key={site.url}
         name={site.name}
+        assistantName={data.assistantName}
         greeting={data.greeting}
-        quickReplies={data.quickReplies}
+        quickReplies={[...data.quickReplies].sort((a, b) => Number(isAboutCost(a)) - Number(isAboutCost(b)))}
         knowledge={data.knowledge}
         lang={lang}
         labels={d.chat}

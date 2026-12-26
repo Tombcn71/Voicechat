@@ -7,7 +7,7 @@ export const sectorPages = {
       "Van vragen over je dienstverlening tot een eerste kennismaking. Klerk helpt bezoekers op je website, terwijl jij aandacht hebt voor hun administratie.",
     question: "Welke documenten neem ik mee voor een kennismaking?",
     answer:
-      "Op deze voorbeeldwebsite vragen we je om een korte omschrijving van je bedrijf en je huidige administratiepakket. De adviseur bespreekt met je wat verder nodig is. Zal ik je helpen een kennismaking aan te vragen?",
+      "Op deze website vragen we je om een korte omschrijving van je bedrijf en je huidige administratiepakket. De adviseur bespreekt met je wat verder nodig is. Zal ik je helpen een kennismaking aan te vragen?",
     examples: [
       [
         "Duidelijkheid over documenten",
@@ -23,13 +23,14 @@ export const sectorPages = {
       ],
     ],
     intake: [
+      { from: "klerk", text: "Hoi, ik ben Klerk, de slimme assistent van dit kantoor. Ik help je met vragen over administratie en plan een kennismaking. Wat kan ik voor je doen?" },
       { from: "visitor", text: "Hoi, ik ben net een eenmanszaak gestart. Kunnen jullie mijn administratie doen?" },
       { from: "klerk", text: "Gefeliciteerd met je start! Daar helpt het kantoor graag bij. Zodat ik je goed kan doorverbinden heb ik een paar korte vragen. Wat voor werk doe je?" },
       { from: "visitor", text: "Ik ben grafisch ontwerper." },
       { from: "klerk", text: "Dank je. Wat wil je het liefst uitbesteden: de boekhouding, de btw-aangifte of allebei?" },
       { from: "visitor", text: "Boekhouding en btw." },
       { from: "klerk", text: "Dan plan ik graag een kennismaking met een adviseur. Op welke naam zet ik de aanvraag, en wat is je e-mailadres of telefoonnummer?" },
-      { from: "visitor", text: "Mark de Vries, mark@voorbeeld.nl" },
+      { from: "visitor", text: "Mark de Vries, mark.devries@gmail.com" },
       { from: "klerk", text: "Bedankt Mark! Ik heb je aanvraag doorgegeven. Het kantoor neemt snel contact met je op om een moment voor de kennismaking af te spreken." },
     ],
     lead: {
@@ -38,7 +39,7 @@ export const sectorPages = {
         ["Naam", "Mark de Vries"],
         ["Onderneming", "Eenmanszaak · grafisch ontwerper"],
         ["Hulpvraag", "Boekhouding en btw"],
-        ["Contact", "mark@voorbeeld.nl"],
+        ["Contact", "mark.devries@gmail.com"],
       ],
       status: "Doorgegeven aan het kantoor",
     },
@@ -53,7 +54,7 @@ export const sectorPages = {
       "Voor organisatie-, bedrijfs- en HR-advies. Help websitebezoekers begrijpen wat je doet en begeleid hen naar een kennismakingsaanvraag.",
     question: "Kunnen jullie helpen bij het verbeteren van onze werkprocessen?",
     answer:
-      "In dit voorbeeld biedt het bureau procesadvies aan. Tijdens een kennismaking bespreekt een adviseur de situatie en jullie doelen. Wil je je vraag en contactgegevens achterlaten?",
+      "Het bureau biedt procesadvies aan. Tijdens een kennismaking bespreekt een adviseur de situatie en jullie doelen. Wil je je vraag en contactgegevens achterlaten?",
     examples: [
       [
         "Je expertise begrijpelijk",
@@ -69,13 +70,14 @@ export const sectorPages = {
       ],
     ],
     intake: [
+      { from: "klerk", text: "Hoi, ik ben Klerk, de slimme assistent van dit adviesbureau. Ik beantwoord je vragen en regel een eerste gesprek met een adviseur. Waar kan ik je mee helpen?" },
       { from: "visitor", text: "Hallo, we willen onze werkprocessen verbeteren. Kunnen jullie ons helpen?" },
       { from: "klerk", text: "Dat bespreekt een adviseur graag met je. Zodat het gesprek goed voorbereid is, heb ik een paar vragen. Wat voor organisatie hebben jullie?" },
       { from: "visitor", text: "Een technisch installatiebedrijf met zestig medewerkers." },
       { from: "klerk", text: "Duidelijk. Waar lopen jullie nu het meest tegenaan?" },
       { from: "visitor", text: "Planning en overdracht tussen afdelingen gaan vaak mis." },
       { from: "klerk", text: "Dank je. Op welke naam zet ik de aanvraag, en wat is je e-mailadres of telefoonnummer?" },
-      { from: "visitor", text: "Sanne Bakker, sanne@voorbeeld.nl" },
+      { from: "visitor", text: "Sanne Bakker, sanne.bakker@outlook.com" },
       { from: "klerk", text: "Bedankt Sanne! Ik heb je vraag doorgegeven. Een adviseur neemt snel contact met je op en gaat graag met je aan de slag om jullie processen soepeler te laten lopen." },
     ],
     lead: {
@@ -84,7 +86,7 @@ export const sectorPages = {
         ["Naam", "Sanne Bakker"],
         ["Organisatie", "Installatiebedrijf · 60 medewerkers"],
         ["Uitdaging", "Planning en overdracht tussen afdelingen"],
-        ["Contact", "sanne@voorbeeld.nl"],
+        ["Contact", "sanne.bakker@outlook.com"],
       ],
       status: "Doorgegeven aan een adviseur",
     },
@@ -99,7 +101,7 @@ export const sectorPages = {
       "Geef toekomstige cursisten en werkgevers duidelijkheid over je opleidingen. Klerk beantwoordt eerste vragen en helpt een informatie- of inschrijvingsaanvraag voorbereiden.",
     question: "Kan ik deze opleiding combineren met mijn werk?",
     answer:
-      "In dit voorbeeld kun je kiezen voor een deeltijdopleiding met avondlessen. De opleidingsadviseur kan met je bespreken welke vorm past. Voor welke opleiding wil je meer informatie?",
+      "Je kunt kiezen voor een deeltijdopleiding met avondlessen. De opleidingsadviseur kan met je bespreken welke vorm past. Voor welke opleiding wil je meer informatie?",
     examples: [
       [
         "Opleidingen uitgelegd",
@@ -115,13 +117,14 @@ export const sectorPages = {
       ],
     ],
     intake: [
+      { from: "klerk", text: "Hoi, ik ben Klerk, de slimme assistent van dit opleidingsinstituut. Ik help je kiezen en regel je aanmelding. Waar ben je naar op zoek?" },
       { from: "visitor", text: "Ik wil graag meer weten over de opleiding projectmanagement. Kan ik die combineren met mijn werk?" },
       { from: "klerk", text: "Goed dat je het vraagt. De opleidingsadviseur bespreekt met je welke vorm past. Om je goed te kunnen helpen heb ik een paar vragen. Hoeveel uur werk je per week?" },
       { from: "visitor", text: "Ik werk fulltime, dus het liefst in de avond." },
       { from: "klerk", text: "Duidelijk. Wil je een opleiding voor jezelf, of zoek je een training voor je team?" },
       { from: "visitor", text: "Voor mezelf." },
       { from: "klerk", text: "Op welke naam zet ik de aanvraag, en wat is je e-mailadres of telefoonnummer?" },
-      { from: "visitor", text: "Ahmed Yilmaz, ahmed@voorbeeld.nl" },
+      { from: "visitor", text: "Ahmed Yilmaz, ahmed.yilmaz@gmail.com" },
       { from: "klerk", text: "Bedankt Ahmed! Ik heb je aanvraag doorgegeven. De opleidingsadviseur neemt snel contact met je op en vertelt je alles over de avondlessen en jouw mogelijkheden." },
     ],
     lead: {
@@ -130,12 +133,52 @@ export const sectorPages = {
         ["Naam", "Ahmed Yilmaz"],
         ["Opleiding", "Projectmanagement"],
         ["Voorkeur", "Avondlessen naast fulltime werk"],
-        ["Contact", "ahmed@voorbeeld.nl"],
+        ["Contact", "ahmed.yilmaz@gmail.com"],
       ],
       status: "Doorgegeven aan de opleidingsadviseur",
     },
     boundary:
       "Klerk helpt bij de oriëntatie. Je instituut bevestigt toelating, actuele beschikbaarheid en de definitieve inschrijving.",
+  },
+  installatiebedrijven: {
+    name: "Installatiebedrijven",
+    title: "Meer installaties aangevraagd.",
+    emphasis: "Ook als je op het dak staat.",
+    description:
+      "Bezoekers die een warmtepomp, airco, zonnepanelen of badkamer willen laten installeren, krijgen direct antwoord. Klerk verzamelt wat jouw team nodig heeft voor een goede offerte en plant een opname, ook 's avonds en in het weekend.",
+    question: "Ik wil graag een offerte voor een warmtepomp.",
+    answer:
+      "Mooi, daar helpen we je graag bij. Wat voor woning heb je en uit welk bouwjaar? Dan kan het bedrijf een goede offerte maken.",
+    examples: [
+      ["Offerteaanvragen goed voorbereid", "Verzamel type woning, bouwjaar, huidige verwarming en postcode, zodat je een offerte kunt maken zonder terug te bellen."],
+      ["Een opname plannen", "Laat bezoekers een moment kiezen voor een bezoek aan de woning, ook 's avonds en in het weekend."],
+      ["Alle installaties op één plek", "Of het nu om een warmtepomp, airco, zonnepanelen of een nieuwe badkamer gaat: Klerk neemt de aanvraag op."],
+    ],
+    intake: [
+      { from: "klerk", text: "Hoi, ik ben Klerk, de slimme assistent van dit installatiebedrijf. Ik beantwoord je vragen en bereid je offerte voor. Waar kan ik je mee helpen?" },
+      { from: "visitor", text: "Ik wil graag een offerte voor een warmtepomp." },
+      { from: "klerk", text: "Mooi, daar helpen we je graag bij. Een paar korte vragen, dan kan het bedrijf een goede offerte maken. Wat voor woning heb je, en uit welk bouwjaar?" },
+      { from: "visitor", text: "Een tussenwoning uit 1995." },
+      { from: "klerk", text: "Dank je. Heb je al vloerverwarming, of werk je nu met radiatoren?" },
+      { from: "visitor", text: "Met radiatoren." },
+      { from: "klerk", text: "Genoteerd. Wat is je postcode, en op welk e-mailadres of telefoonnummer mag het bedrijf je bereiken?" },
+      { from: "visitor", text: "Lisa Jansen, 3511 AB, lisa.jansen@gmail.com" },
+      { from: "klerk", text: "Bedankt Lisa! Ik heb je aanvraag doorgegeven. Het bedrijf neemt snel contact met je op voor een afspraak om de woning te bekijken." },
+    ],
+    lead: {
+      title: "Nieuwe offerteaanvraag",
+      rows: [
+        ["Naam", "Lisa Jansen"],
+        ["Wens", "Warmtepomp"],
+        ["Woning", "Tussenwoning, bouwjaar 1995"],
+        ["Verwarming", "Radiatoren"],
+        ["Postcode", "3511 AB"],
+        ["Contact", "lisa.jansen@gmail.com"],
+      ],
+      status: "Doorgegeven aan het bedrijf",
+    },
+    boundary:
+      "Klerk neemt de aanvraag zorgvuldig op. Jij maakt de offerte en bevestigt de opname.",
   },
 } as const;
 

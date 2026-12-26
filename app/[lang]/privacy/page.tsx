@@ -3,7 +3,7 @@ import { Page } from "@/components/design/pages/privacy";
 
 export const metadata: Metadata = {
   title: "Privacyverklaring — Klerk AI",
-  description: "Lees hoe de Klerk AI-voorbeeldsite omgaat met gegevens, bezoekstatistieken en cookies.",
+  description: "Lees hoe Klerk AI omgaat met gegevens, bezoekstatistieken en cookies.",
 };
 
 export default function PrivacyPage() {

@@ -1,3 +1,4 @@
+import { euro, plans, trialDays } from "../pricing";
 
 export const nl = {
   meta: {
@@ -28,7 +29,8 @@ export const nl = {
     title: "De slimme AI-assistent",
     subtitle: "Antwoordt direct, plant afspraken, vangt nieuwe klanten op",
     greeting: "Hoi! Ik ben de assistent van Klerk AI. Waarmee kan ik helpen?",
-    pill: "Hulp nodig?",
+    pill: "Vraag het Klerk",
+    other: "Iets anders…",
     placeholder: "Typ of tik op de microfoon…",
     listening: "Ik luister…",
     close: "Sluiten",
@@ -36,31 +38,35 @@ export const nl = {
     send: "Verstuur",
     mic: "Praat tegen de chat",
     fallback:
-      "Dit is een demo, dus ik antwoord hier met vaste voorbeelden. Op jouw website antwoordt de assistent op alles wat op je site staat. Wil je een demo met je eigen informatie?",
+      "Op jouw website antwoordt Klerk op alles wat op je site staat. Vul bovenaan je website-adres in en zie het zelf.",
     items: [
       {
         question: "Wat doet Klerk voor mijn bedrijf?",
         answer:
-          "Klerk beantwoordt de vragen van je websitebezoekers, ook 's avonds en in het weekend, en helpt ze verder met een afspraak, een offerte of een eerste kennismaking. Jij houdt de regie.",
+          "Klerk beantwoordt vragen van je bezoekers, plant afspraken en vangt aanvragen op, ook 's avonds. Voor wat voor bedrijf zoek je een assistent?",
         result: "Vraag beantwoord",
+        choices: ["Administratiekantoor", "Adviesbureau", "Opleidingsinstituut", "Installatiebedrijf"],
       },
       {
         question: "Hoe werkt het?",
         answer:
-          "Je geeft het adres van je website. Klerk leest je site, leert je bedrijf kennen en neemt je kleuren en toon over. Daarna staat hij op je website en kunnen bezoekers meteen typen of praten.",
+          "Je geeft je website-adres, Klerk leest je site en staat zo op je website. Zal ik laten zien hoe dat eruitziet?",
         result: "Uitleg gegeven",
+        choices: ["Zie het op jouw website", "Wat kost het?", "Welke talen?"],
       },
       {
         question: "Kan ik het eerst proberen?",
         answer:
-          "Zeker. Vul bovenaan je website-adres in en je ziet binnen een minuut hoe Klerk op je eigen website werkt. Zonder account.",
+          "Zeker, gratis en zonder account. Wil je meteen je website invullen?",
         result: "Demo klaar om te proberen",
+        choices: ["Zie het op jouw website", "Hoe werkt het?", "Wat kost het?"],
       },
       {
         question: "Wat kost het?",
         answer:
-          "Er is een pakket voor elke grootte, van je eerste slimme assistent tot meerdere assistenten voor je team. Je vindt ze onder Prijzen. Wil je eerst zien hoe het eruitziet? Probeer de demo met je eigen website.",
+          `Start ${euro(plans[0]!.monthly)}, Groei ${euro(plans[1]!.monthly)} per maand, excl. btw. ${trialDays} dagen gratis. Wil je weten wat erin zit?`,
         result: "Pakketten uitgelegd",
+        choices: ["Wat zit er in Groei?", "Kan ik jaarlijks betalen?", "Zie het op jouw website"],
       },
     ],
   },
@@ -192,8 +198,9 @@ export const nl = {
       server: "Er ging iets mis bij het maken van de demo. Probeer het nog eens.",
     },
     chat: {
-      pill: "Hulp nodig?",
-      pillPrice: "Direct een prijs?",
+      pill: "Vraag het {name}",
+      other: "Iets anders…",
+      pillPrice: "Vraag het Klerk",
       titlePrefix: "Slimme assistent",
       subtitle: "Demo · Vraag maar raak",
       ask: "Vraag me wat je wilt…",

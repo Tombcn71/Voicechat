@@ -1,3 +1,4 @@
+import { euro, plans, trialDays } from "../pricing";
 import type { Dict } from "./nl";
 
 export const en: Dict = {
@@ -30,7 +31,8 @@ export const en: Dict = {
     subtitle: "Answers instantly, books appointments, wins new clients",
     greeting:
       "Hi! I'm the Klerk AI assistant. How can I help?",
-    pill: "Need help?",
+    pill: "Ask Klerk",
+    other: "Something else…",
     placeholder: "Type or tap the mic…",
     listening: "Listening…",
     close: "Close",
@@ -38,31 +40,35 @@ export const en: Dict = {
     send: "Send",
     mic: "Talk to the chat",
     fallback:
-      "This is a demo, so I answer with set examples here. On your website the assistant answers anything that's on your site. Want a demo with your own information?",
+      "On your website Klerk answers anything that is on your site. Enter your website address at the top and see it for yourself.",
     items: [
       {
         question: "What does Klerk do for my business?",
         answer:
-          "Klerk answers the questions of your website visitors, also in the evening and at weekends, and helps them forward with an appointment, a quote or a first introduction. You stay in control.",
+          "Klerk answers your visitors' questions, books appointments and captures requests, also in the evening. What kind of business is it for?",
         result: "Question answered",
+        choices: ["Administration firm", "Advisory firm", "Training institute", "Installation company"],
       },
       {
         question: "How does it work?",
         answer:
-          "You give the address of your website. Klerk reads your site, gets to know your business and adopts your colours and tone. Then it sits on your website and visitors can type or speak right away.",
+          "You give your website address, Klerk reads your site and sits on your website. Shall I show you what that looks like?",
         result: "Explained",
+        choices: ["See it on your website", "What does it cost?", "Which languages?"],
       },
       {
         question: "Can I try it first?",
         answer:
-          "Of course. Enter your website address at the top and within a minute you see how Klerk works on your own website. No account needed.",
+          "Of course, free and without an account. Want to enter your website right away?",
         result: "Demo ready to try",
+        choices: ["See it on your website", "How does it work?", "What does it cost?"],
       },
       {
         question: "What does it cost?",
         answer:
-          "There is a plan for every size, from your first smart assistant to several assistants for your team. You'll find them under Pricing. Want to see it first? Try the demo with your own website.",
+          `Start ${euro(plans[0]!.monthly)}, Growth ${euro(plans[1]!.monthly)} a month, excl. VAT. ${trialDays} days free. Want to know what is in them?`,
         result: "Plans explained",
+        choices: ["What is in Growth?", "Can I pay yearly?", "See it on your website"],
       },
     ],
   },
@@ -194,8 +200,9 @@ export const en: Dict = {
       server: "Something went wrong preparing the demo. Please try again.",
     },
     chat: {
-      pill: "Need help?",
-      pillPrice: "Get a price now?",
+      pill: "Ask {name}",
+      other: "Something else…",
+      pillPrice: "Ask Klerk",
       titlePrefix: "Smart assistant",
       subtitle: "Demo · Ask me anything",
       ask: "Ask me anything…",
