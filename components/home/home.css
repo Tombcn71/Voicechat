@@ -1,20 +1,25 @@
 /* Homepage design (Klerk). Everything is scoped under .site-shell so that the rest of the app is unaffected. */
 .site-shell {
-  --background: oklch(0.989 0.006 165);
-  --foreground: oklch(0.215 0.035 157);
-  --card: oklch(1 0 0);
-  --primary: oklch(0.31 0.065 157);
-  --primary-foreground: oklch(0.995 0.003 165);
-  --secondary: oklch(0.955 0.032 165);
-  --muted: oklch(0.972 0.018 165);
-  --muted-foreground: oklch(0.425 0.03 160);
-  --accent: oklch(0.88 0.081 165);
-  --border: oklch(0.865 0.026 165);
-  --sage: oklch(0.935 0.049 165);
-  --green: oklch(0.405 0.083 163);
-  --grid: oklch(0.7 0.04 165 / 25%);
-  --shadow: oklch(0.25 0.04 160 / 10%);
-  --dashboard-muted: oklch(0.75 0.045 165);
+  /* Palette: a light cream, ink and petrol, with one orange action colour. */
+  --background: #fbf8f1;
+  --foreground: #0a1a24;
+  --card: #ffffff;
+  --primary: #00796b;
+  --primary-foreground: #ffffff;
+  --secondary: #f4f0e6;
+  --muted: #f4f0e6;
+  --muted-foreground: #34454f;
+  --accent: #cfe9e4;
+  --border: #e6e0d2;
+  --sage: #e4f2ef;
+  --green: #00796b;
+  --petrol-deep: #00796b;
+  --grid: rgb(10 26 36 / 12%);
+  --shadow: rgb(10 26 36 / 10%);
+  --dashboard-muted: #8da0a8;
+  --cta: #ff6a1a;
+  --cta-hover: #ff7d38;
+  --cta-foreground: #0a1a24;
 
   overflow: clip;
   background: var(--background);
@@ -162,11 +167,11 @@
     transform: translateY(-2px);
   }
   .button-dark {
-    background: var(--primary);
-    color: var(--primary-foreground);
+    background: var(--cta);
+    color: var(--cta-foreground);
   }
   .button-dark:hover {
-    background: var(--foreground);
+    background: var(--cta-hover);
     box-shadow: 0 4px 14px var(--shadow);
   }
   .button-lime {
@@ -216,13 +221,19 @@
     color: var(--primary);
   }
   .hero-eyebrow {
-    background: var(--sage);
-    border: 1px solid color-mix(in oklab, var(--green) 12%, transparent);
-    padding: 7px 11px;
-    border-radius: 20px;
+    background: var(--petrol-deep);
+    color: #ffffff;
+    border: 0;
+    padding: 8px 15px;
+    border-radius: 999px;
     display: inline-flex;
-    font-size: 9px;
-    letter-spacing: 1.2px;
+    font-size: 12px;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .hero-eyebrow .status-dot {
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgb(255 255 255 / 22%);
   }
   .status-dot {
     width: 6px;
@@ -1844,6 +1855,137 @@
     display: flex;
     justify-content: center;
     margin-block: 22px 0;
+  }
+  /* Dashboard setup: website in, one line out. */
+  .setup-stack {
+    display: grid;
+    gap: 20px;
+    max-width: 760px;
+  }
+  .setup-card {
+    padding: 24px;
+    display: grid;
+    gap: 16px;
+  }
+  .setup-form {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .setup-form input {
+    flex: 1 1 220px;
+    min-width: 0;
+    height: 42px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--card);
+    font: inherit;
+  }
+  .setup-note {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted-foreground);
+  }
+  .install-code {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 14px;
+    border-radius: 10px;
+    background: var(--sage);
+  }
+  .install-code code {
+    flex: 1 1 280px;
+    min-width: 0;
+    font-size: 12.5px;
+    line-height: 1.6;
+    word-break: break-all;
+  }
+  .setup-options {
+    display: grid;
+    gap: 18px;
+  }
+  .setup-options > div {
+    display: grid;
+    gap: 8px;
+  }
+  .setup-options small {
+    color: var(--muted-foreground);
+  }
+  .segmented {
+    display: inline-flex;
+    width: fit-content;
+    padding: 3px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card);
+  }
+  .segmented button {
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+  .segmented button.active {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  .spin {
+    animation: setup-spin 1s linear infinite;
+  }
+  /* "Fits the website you already have": a slow row of platforms. */
+  .fits-section {
+    text-align: center;
+  }
+  .fits-heading {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    margin-bottom: 36px;
+  }
+  .fits-heading h2 {
+    margin: 0;
+  }
+  .fits-heading p {
+    margin: 0;
+    max-width: 520px;
+    color: var(--muted-foreground);
+  }
+  .platform-marquee {
+    overflow: hidden;
+    mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  }
+  .platform-track {
+    display: flex;
+    gap: 56px;
+    width: max-content;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    animation: platform-scroll 38s linear infinite;
+  }
+  .platform-track li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--muted-foreground);
+    font-size: 17px;
+    font-weight: 550;
+    white-space: nowrap;
+  }
+  .platform-track svg {
+    width: 26px;
+    height: 26px;
+    fill: currentColor;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .platform-track {
+      animation: none;
+    }
   }
   .account-notice {
     background: var(--sage);
@@ -3867,9 +4009,9 @@
     align-items: center;
     gap: 10px;
     background: var(--card);
-    border: 1px solid color-mix(in oklab, var(--green) 40%, var(--border));
+    border: 2px solid var(--foreground);
     padding: 6px;
-    border-radius: 10px;
+    border-radius: 999px;
     box-shadow: 0 5px 18px var(--shadow);
     max-width: 490px;
   }
@@ -3887,6 +4029,7 @@
     padding: 8px 0;
   }
   .website-url-form .button {
+    border-radius: 999px;
     font-size: 11px;
     padding-inline: 13px;
     min-height: 43px;
@@ -4969,5 +5112,17 @@
   45%,
   100% {
     transform: translateX(420%) skewX(-20deg);
+  }
+}
+
+@keyframes setup-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes platform-scroll {
+  to {
+    transform: translateX(-50%);
   }
 }

@@ -2,8 +2,6 @@
 
 import { SaasScreen } from "@/components/design/saas-screens";
 
-export function Page() {
-  return (
-    <SaasScreen screen="overview" />
-  );
+export function Page({ subscribed }: { subscribed: boolean }) {
+  return <SaasScreen screen="overview" subscribed={subscribed} />;
 }

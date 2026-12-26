@@ -26,7 +26,7 @@ const nl = {
     urlButton: "Zie het op jouw website",
     caption: "Zie hoe Klerk op je website verschijnt.",
     captionFree: "Gratis, zonder account.",
-    note: ["14 dagen gratis", "Geen creditcard nodig"],
+    note: ["14 dagen gratis", "Opzeggen kan altijd"],
     bottomA: "Typen of praten.",
     bottomB: "Gewoon zoals je zelf bent.",
     visualLabel: "JOUW WEBSITE + KLERK",
@@ -118,6 +118,11 @@ const nl = {
       { title: "Zet Klerk aan het werk", body: "Plaats de widget op je website. Je bezoekers kunnen meteen typen of praten." },
     ],
     note: "Jij bepaalt wat Klerk weet en welke taken Klerk oppakt.",
+  },
+  fits: {
+    eyebrow: "ÉÉN REGEL CODE",
+    title: "Past op de website die je al hebt.",
+    body: "Plak één regel in je website en Klerk staat erop. Geen nieuwe website, geen gedoe.",
   },
   sectors: {
     eyebrow: "VOOR WEBSITES DIE MEER WILLEN DOEN",
@@ -211,7 +216,7 @@ const nl = {
       },
       {
         q: "Kan ik Klerk eerst proberen?",
-        a: "Ja. Je krijgt 14 dagen gratis, zonder creditcard. Vul bovenaan je website-adres in en zie binnen een minuut hoe Klerk op je eigen website werkt.",
+        a: "Ja. Je krijgt 14 dagen gratis. Vul bovenaan je website-adres in en zie binnen een minuut hoe Klerk op je eigen website werkt.",
       },
     ],
   },
@@ -220,7 +225,7 @@ const nl = {
     titleA: "Maak van bezoekers gesprekken.",
     titleB: "Zet Klerk op je website.",
     button: "Ontmoet jouw Klerk",
-    note: "14 dagen gratis. Geen creditcard. Wel een slimmere website.",
+    note: "14 dagen gratis. Opzeggen kan altijd. Een slimmere website.",
   },
   footer: {
     sectorsLabel: "Sectoren",
@@ -263,7 +268,7 @@ const en: HomeCopy = {
     urlButton: "See it on your website",
     caption: "See how Klerk looks on your website.",
     captionFree: "Free, no account needed.",
-    note: ["14 days free", "No credit card needed"],
+    note: ["14 days free", "Cancel anytime"],
     bottomA: "Type or speak.",
     bottomB: "Just the way you are.",
     visualLabel: "YOUR WEBSITE + KLERK",
@@ -355,6 +360,11 @@ const en: HomeCopy = {
       { title: "Put Klerk to work", body: "Place the widget on your website. Your visitors can type or speak right away." },
     ],
     note: "You decide what Klerk knows and which tasks Klerk handles.",
+  },
+  fits: {
+    eyebrow: "ONE LINE OF CODE",
+    title: "Fits the website you already have.",
+    body: "Paste one line into your website and Klerk is there. No new website, no hassle.",
   },
   sectors: {
     eyebrow: "FOR WEBSITES THAT WANT TO DO MORE",
@@ -448,7 +458,7 @@ const en: HomeCopy = {
       },
       {
         q: "Can I try Klerk first?",
-        a: "Yes. You get 14 days free, without a credit card. Enter your website address at the top and within a minute you see how Klerk works on your own website.",
+        a: "Yes. You get 14 days free. Enter your website address at the top and within a minute you see how Klerk works on your own website.",
       },
     ],
   },
@@ -457,7 +467,7 @@ const en: HomeCopy = {
     titleA: "Turn visitors into conversations.",
     titleB: "Put Klerk on your website.",
     button: "Meet your Klerk",
-    note: "14 days free. No credit card. A smarter website.",
+    note: "14 days free. Cancel anytime. A smarter website.",
   },
   footer: {
     sectorsLabel: "Sectors",

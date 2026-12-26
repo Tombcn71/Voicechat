@@ -16,6 +16,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import type { Locale } from "@/lib/i18n";
+import { PlatformMarquee } from "./platform-marquee";
 import { homeCopy, sectorHref } from "@/lib/i18n/home";
 import { ChatWidget } from "@/components/landing/chat-widget";
 import { getDictionary } from "@/lib/i18n";
@@ -192,6 +193,16 @@ export function HomePage({ lang }: { lang: Locale }) {
                 <span>{c.how.note}</span>
               </div>
             </div>
+          </section>
+          <section className="section fits-section container">
+            <div className="fits-heading">
+              <div className="eyebrow">
+                <span className="small-line" /> {c.fits.eyebrow}
+              </div>
+              <h2>{c.fits.title}</h2>
+              <p>{c.fits.body}</p>
+            </div>
+            <PlatformMarquee />
           </section>
 
           <section className="dashboard-section">

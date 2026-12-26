@@ -50,7 +50,7 @@ export function AccountPreview({ mode, lang }: { mode: "login" | "signup"; lang:
                   routing="path"
                   path={localePath(lang, "/aanmelden")}
                   signInUrl={localePath(lang, "/inloggen")}
-                  fallbackRedirectUrl={localePath(lang, "/dashboard/abonnement")}
+                  fallbackRedirectUrl={localePath(lang, "/dashboard")}
                   appearance={appearance}
                 />
               )}

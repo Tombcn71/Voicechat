@@ -162,7 +162,7 @@ export const nl = {
         q: "Wat gebeurt er als de assistent het antwoord niet weet?",
         a: "Dat zegt hij eerlijk, en hij kan het gesprek overdragen aan een medewerker — door contactgegevens op te vragen of je team te waarschuwen via e-mail of Slack.",
       },
-      { q: "Is er een gratis proefperiode?", a: "Elk betaald abonnement start met 14 dagen gratis proberen. Geen creditcard nodig." },
+      { q: "Is er een gratis proefperiode?", a: "Elk betaald abonnement start met 14 dagen gratis proberen. Opzeggen kan altijd." },
       {
         q: "Waar worden mijn gegevens opgeslagen?",
         a: "Op servers in de EU. Je content wordt alleen gebruikt om vragen te beantwoorden voor je eigen assistenten en nooit om openbare modellen te trainen.",
@@ -171,7 +171,7 @@ export const nl = {
   },
   cta: {
     title: "Laat je slimme AI-assistent het routinewerk overnemen",
-    body: "Start je eerste assistent in minuten. 14 dagen gratis, geen creditcard nodig.",
+    body: "Start je eerste assistent in minuten. 14 dagen gratis. Opzeggen kan altijd.",
     button: "Start gratis proefperiode",
   },
   footer: {
@@ -230,7 +230,7 @@ export const nl = {
     body: "Ondernemers zoeken een administratiekantoor 's avonds en in het weekend. Als je niet antwoordt, vragen ze het aan het volgende kantoor. Met Klerk AI noemt je assistent je pakketten en prijzen, beantwoordt hij vragen in het Nederlands, Turks, Pools of een andere taal, en plant hij een kennismaking in.",
     primary: "14 dagen gratis proberen",
     secondary: "Praat met de assistent",
-    bullets: ["Geen creditcard nodig", "Live in 30 minuten", "Altijd opzegbaar"],
+    bullets: ["14 dagen gratis", "Live in 30 minuten", "Altijd opzegbaar"],
     chat: {
       title: "De slimme AI-assistent",
       subtitle: "van je administratiekantoor · Vraag me wat je wilt",
@@ -322,7 +322,7 @@ export const nl = {
     },
     cta: {
       title: "Laat je assistent klanten ontvangen terwijl jij adviseert",
-      body: "Binnen minuten aan de slag. 14 dagen gratis, geen creditcard nodig.",
+      body: "Binnen minuten aan de slag. 14 dagen gratis. Opzeggen kan altijd.",
       button: "Start gratis proefperiode",
     },
   },

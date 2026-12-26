@@ -14,7 +14,7 @@ function mix(hex: string, ratio: number) {
 }
 
 /** Colours of the prospect's brand, applied as CSS variables (set at runtime, so no inline style in the markup). */
-function themeVars(brand: string | null) {
+export function themeVars(brand: string | null) {
   const hex = brand && /^#[0-9a-f]{6}$/i.test(brand) ? brand : DEFAULT_BRAND;
   const n = parseInt(hex.slice(1), 16);
   const lum = (0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255;

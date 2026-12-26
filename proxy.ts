@@ -51,6 +51,6 @@ export default clerkReady
   : (request: NextRequest) => handle(async () => ({ userId: null }), request);
 
 export const config = {
-  // Not for Next's own files, the short demo links (/d/...) and files with an extension; the API does get Clerk.
-  matcher: ["/((?!_next|d/|.*\\..*).*)", "/(api|trpc)(.*)"],
+  // Not for Next's own files, the short demo links (/d/...), the embedded widget (/embed/...) and files with an extension; the API does get Clerk.
+  matcher: ["/((?!_next|d/|embed/|.*\\..*).*)", "/(api|trpc)(.*)"],
 };

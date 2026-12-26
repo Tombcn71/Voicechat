@@ -24,7 +24,7 @@ import {
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "./ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 import { Switch } from "./ui/switch";
-import { ProductDemo } from "./product-demo";
+import { AssistantSetup, type AssistantView } from "./assistant-setup";
 
 type Screen =
   | "overview"
@@ -44,8 +44,8 @@ const titles: Record<Screen, { title: string; subtitle: string }> = {
     subtitle: "Wat je klanten vragen. En wat Klerk voor ze regelt.",
   },
   assistant: {
-    title: "Maak kennis met jouw Klerk",
-    subtitle: "De kennis van je kantoor. Met een persoonlijk karakter.",
+    title: "Zet Klerk klaar",
+    subtitle: "Je website erin, één regel op je website. Klaar.",
   },
   knowledge: {
     title: "Alles wat Klerk moet weten",
@@ -108,7 +108,18 @@ const conversationData = [
   },
 ];
 
-export function SaasScreen({ screen, billing }: { screen: Screen; billing?: React.ComponentProps<typeof Billing> }) {
+export function SaasScreen({
+  screen,
+  billing,
+  subscribed = true,
+  assistant,
+}: {
+  screen: Screen;
+  billing?: React.ComponentProps<typeof Billing>;
+  /** False while the user has no subscription yet: the overview then invites them to start the free trial. */
+  subscribed?: boolean;
+  assistant?: AssistantView | null;
+}) {
   const info = titles[screen];
   return (
     <>
@@ -132,11 +143,11 @@ export function SaasScreen({ screen, billing }: { screen: Screen; billing?: Reac
         </div>
       </div>
       {screen === "overview" ? (
-        <Overview />
+        <Overview subscribed={subscribed} />
       ) : screen === "conversations" ? (
         <Conversations />
       ) : screen === "assistant" ? (
-        <Assistant />
+        <AssistantSetup initial={assistant ?? null} />
       ) : screen === "knowledge" ? (
         <Knowledge />
       ) : screen === "appointments" ? (
@@ -150,7 +161,7 @@ export function SaasScreen({ screen, billing }: { screen: Screen; billing?: Reac
   );
 }
 
-function Overview() {
+function Overview({ subscribed }: { subscribed: boolean }) {
   const [period, setPeriod] = useState("week");
   return (
     <>
@@ -160,13 +171,23 @@ function Overview() {
             <Sparkles size={22} />
           </span>
           <div>
-            <strong>Jij de aandacht. Klerk het regelwerk.</strong>
-            <p>Je digitale collega is online en helpt je bezoekers verder.</p>
+            <strong>{subscribed ? "Jij de aandacht. Klerk het regelwerk." : "Welkom bij Klerk."}</strong>
+            <p>
+              {subscribed
+                ? "Je digitale collega is online en helpt je bezoekers verder."
+                : "Start 14 dagen gratis en zet Klerk op je website. Opzeggen kan altijd."}
+            </p>
           </div>
         </div>
-        <Link to="/dashboard/gesprekken">
-          Bekijk de gesprekken <ArrowUpRight size={16} />
-        </Link>
+        {subscribed ? (
+          <Link to="/dashboard/gesprekken">
+            Bekijk de gesprekken <ArrowUpRight size={16} />
+          </Link>
+        ) : (
+          <Link to="/dashboard/abonnement">
+            Start je gratis proefperiode <ArrowUpRight size={16} />
+          </Link>
+        )}
       </div>
       <div className="overview-period">
         <h2>Je werkdag in cijfers</h2>
@@ -403,98 +424,6 @@ function Conversations() {
             {handled ? "Door jou afgehandeld" : item.status}
           </div>
         </div>
-      </div>
-    </div>
-  );
-}
-
-function Assistant() {
-  const [name, setName] = useState("Klerk");
-  const [enabled, setEnabled] = useState(true);
-  const [tone, setTone] = useState("vriendelijk");
-  const [saved, setSaved] = useState(false);
-  return (
-    <div className="settings-grid">
-      <div>
-        <article className="saas-card form-card">
-          <div className="card-heading">
-            <div>
-              <h2>Een collega met karakter</h2>
-              <p>Zo stelt jouw Klerk zich aan je bezoekers voor.</p>
-            </div>
-            <Sparkles size={20} />
-          </div>
-          <label className="field-label">
-            Naam van je assistent
-            <input
-              value={name}
-              onChange={(e) => {
-                setName(e.target.value);
-                setSaved(false);
-              }}
-            />
-          </label>
-          <label className="field-label">
-            Welkomstbericht
-            <textarea defaultValue="Goedemorgen! Ik ben de digitale assistent van Van Dijk & Partners. Waar kan ik je mee helpen?" />
-          </label>
-          <label className="field-label">
-            Toon
-            <Select value={tone} onValueChange={setTone}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="vriendelijk">Vriendelijk en professioneel</SelectItem>
-                <SelectItem value="zakelijk">Kort en zakelijk</SelectItem>
-                <SelectItem value="persoonlijk">Warm en persoonlijk</SelectItem>
-              </SelectContent>
-            </Select>
-          </label>
-          <div className="setting-row">
-            <div>
-              <strong>Klerk op je website</strong>
-              <p>
-                {enabled ? "Je digitale collega is online." : "Je digitale collega is gepauzeerd."}
-              </p>
-            </div>
-            <Switch
-              checked={enabled}
-              onCheckedChange={setEnabled}
-              aria-label="Klerk op je website"
-            />
-          </div>
-          <button className="button button-dark" onClick={() => setSaved(true)}>
-            {saved ? (
-              <>
-                <Check size={15} /> Opgeslagen
-              </>
-            ) : (
-              "Wijzigingen opslaan"
-            )}
-          </button>
-        </article>
-        <article className="saas-card skills-card">
-          <h2>Wat mag Klerk regelen?</h2>
-          {[
-            "Klantvragen beantwoorden",
-            "Afspraken inplannen",
-            "Offertegegevens verzamelen",
-            "Spraakgesprekken",
-          ].map((skill, i) => (
-            <div className="setting-row" key={skill}>
-              <strong>{skill}</strong>
-              <Switch defaultChecked={i !== 3} aria-label={skill} />
-            </div>
-          ))}
-        </article>
-      </div>
-      <div className="assistant-preview">
-        <div className="preview-heading">
-          <span className="eyebrow">JOUW KLERK OP JE WEBSITE</span>
-          <span className="demo-pill">{name || "Klerk"}</span>
-        </div>
-        <ProductDemo expanded />
       </div>
     </div>
   );

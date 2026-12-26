@@ -164,7 +164,7 @@ export const en: Dict = {
         q: "What happens if the assistant doesn't know the answer?",
         a: "It says so honestly and can hand the conversation over to a human — by collecting contact details or notifying your team on email or Slack.",
       },
-      { q: "Is there a free trial?", a: "Every paid plan comes with a 14-day free trial. No credit card required." },
+      { q: "Is there a free trial?", a: "Every paid plan comes with a 14-day free trial. Cancel anytime." },
       {
         q: "Where is my data stored?",
         a: "On EU servers. Your content is only used to answer questions for your assistants and is never used to train public models.",
@@ -173,7 +173,7 @@ export const en: Dict = {
   },
   cta: {
     title: "Let your smart AI assistant take the routine work off your plate",
-    body: "Launch your first assistant in minutes. 14 days free, no credit card required.",
+    body: "Launch your first assistant in minutes. 14 days free. Cancel anytime.",
     button: "Start free trial",
   },
   footer: {
@@ -232,7 +232,7 @@ export const en: Dict = {
     body: "Business owners look for an administration firm in the evening and at weekends. If you don't answer, they ask the next firm. With Klerk AI your assistant states your packages and prices, answers in Dutch, Turkish, Polish or any other language, and books an introductory meeting.",
     primary: "Try free for 14 days",
     secondary: "Talk to the assistant",
-    bullets: ["No credit card needed", "Live in 30 minutes", "Cancel anytime"],
+    bullets: ["14 days free", "Live in 30 minutes", "Cancel anytime"],
     chat: {
       title: "The smart AI assistant",
       subtitle: "of your administration firm · Ask me anything",
@@ -324,7 +324,7 @@ export const en: Dict = {
     },
     cta: {
       title: "Let your assistant welcome clients while you advise",
-      body: "Up and running in minutes. 14 days free, no credit card needed.",
+      body: "Up and running in minutes. 14 days free. Cancel anytime.",
       button: "Start free trial",
     },
   },

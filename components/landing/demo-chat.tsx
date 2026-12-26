@@ -19,6 +19,9 @@ export function DemoChat({
   knowledge,
   lang,
   labels,
+  side = "right",
+  device,
+  onLayout,
 }: {
   name: string;
   assistantName?: string;
@@ -27,6 +30,12 @@ export function DemoChat({
   knowledge: string;
   lang: Locale;
   labels: Dict["demo"]["chat"];
+  /** Desktop corner of the floating button: set by the customer on their own website (embedded widget). */
+  side?: "left" | "right";
+  /** Embedded in an iframe the page is narrow, so the layout is chosen here instead of with breakpoints. */
+  device?: "desktop" | "mobile";
+  /** Tells the embedding page how much room the widget needs right now. */
+  onLayout?: (state: "closed" | "bubbles" | "open") => void;
 }) {
   const pill = labels.pill.replace("{name}", assistantName?.trim() || "Klerk");
   const [open, setOpen] = useState(false);
@@ -187,6 +196,14 @@ export function DemoChat({
     armSilence();
   }
 
+  const layoutState = open ? "open" : (device === "mobile" ? mobileBubbles : !bubblesHidden) ? "bubbles" : "closed";
+  useEffect(() => {
+    onLayout?.(layoutState);
+  }, [onLayout, layoutState]);
+
+  const left = side === "left";
+  const showDesktop = device ? (device === "desktop" ? "flex" : "hidden") : "hidden md:flex";
+  const showMobile = device ? (device === "mobile" ? "flex" : "hidden") : "flex md:hidden";
   const busy = thinking || pending !== null;
   const showChips = !messages.some((m) => m.role === "user") && !thinking;
   const showTip = canListen && showChips && !listening;
@@ -195,7 +212,7 @@ export function DemoChat({
   if (!open) {
     return (
       <>
-      <div className="fixed right-6 bottom-6 z-[70] hidden flex-col items-end gap-3 md:flex">
+      <div className={cn("fixed bottom-6 z-[70] flex-col gap-3", showDesktop, left ? "left-6 items-start" : "right-6 items-end")}>
         {!bubblesHidden && quickReplies.map((q, i) => (
           <button
             key={q}
@@ -245,7 +262,7 @@ export function DemoChat({
       </div>
 
         {/* Phone: a small pill at the bottom centre; a tap brings out the bubbles, aligned in one column. */}
-        <div className="fixed bottom-4 left-1/2 z-[70] flex w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-col items-center gap-2.5 md:hidden">
+        <div className={cn("fixed bottom-4 left-1/2 z-[70] w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-col items-center gap-2.5", showMobile)}>
           {mobileBubbles &&
             quickReplies.map((q, i) => (
               <button
@@ -284,7 +301,14 @@ export function DemoChat({
   }
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 fixed inset-x-3 bottom-3 z-[70] flex h-[78dvh] max-h-[40rem] flex-col overflow-hidden rounded-3xl border bg-card text-card-foreground shadow-2xl shadow-black/30 duration-300 md:inset-x-auto md:right-6 md:bottom-6 md:h-[36rem] md:w-[26rem]">
+    <div
+      className={cn(
+        "animate-in fade-in slide-in-from-bottom-4 fixed z-[70] flex flex-col overflow-hidden rounded-3xl border bg-card text-card-foreground shadow-2xl shadow-black/30 duration-300",
+        device === "desktop" && cn("bottom-6 h-[36rem] w-[26rem]", left ? "left-6" : "right-6"),
+        device === "mobile" && "inset-x-3 bottom-3 h-[78dvh] max-h-[40rem]",
+        !device && cn("inset-x-3 bottom-3 h-[78dvh] max-h-[40rem] md:inset-x-auto md:bottom-6 md:h-[36rem] md:w-[26rem]", left ? "md:left-6" : "md:right-6"),
+      )}
+    >
       <div className="relative flex items-center gap-4 overflow-hidden bg-linear-to-r from-(--demo-brand) to-(--demo-light) px-5 py-4 text-(--demo-on)">
         <span
           aria-hidden
