@@ -1,19 +1,22 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Mic, SendHorizontal, Sparkles, X } from "lucide-react";
 import { getRecognition, type Recognition } from "@/lib/speech";
 import { speechLocales, type Dict, type Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import type { Appointment } from "@/lib/demo/appointment";
+import { CalendarCard } from "./calendar-card";
 import { Waveform } from "./waveform";
 
-type Message = { role: "user" | "assistant"; text: string };
+type Message = { role: "user" | "assistant"; text: string; appointment?: Appointment };
 
 const TYPE_SPEED = 14;
 
 export function DemoChat({
   name,
   assistantName,
+  assistantKey,
   greeting,
   quickReplies,
   knowledge,
@@ -25,6 +28,8 @@ export function DemoChat({
 }: {
   name: string;
   assistantName?: string;
+  /** Set on a customer's own website: the server then looks up the knowledge and where requests go. */
+  assistantKey?: string;
   greeting: string;
   quickReplies: string[];
   knowledge: string;
@@ -46,6 +51,7 @@ export function DemoChat({
   const [messages, setMessages] = useState<Message[]>([]);
   const [thinking, setThinking] = useState(false);
   const [pending, setPending] = useState<string | null>(null);
+  const [pendingAppt, setPendingAppt] = useState<Appointment | undefined>();
   const [chars, setChars] = useState(0);
   const [input, setInput] = useState("");
   const [choices, setChoices] = useState<string[]>([]);
@@ -72,12 +78,13 @@ export function DemoChat({
       return () => clearTimeout(id);
     }
     const id = setTimeout(() => {
-      setMessages((m) => [...m, { role: "assistant", text: pending }]);
+      setMessages((m) => [...m, { role: "assistant", text: pending, appointment: pendingAppt }]);
+      setPendingAppt(undefined);
       setPending(null);
       setChars(0);
     }, 150);
     return () => clearTimeout(id);
-  }, [pending, chars]);
+  }, [pending, chars, pendingAppt]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ block: "end" });
@@ -98,13 +105,15 @@ export function DemoChat({
         body: JSON.stringify({
           name,
           assistant: assistantName?.trim() || undefined,
+          key: assistantKey,
           knowledge,
           messages: convo.slice(1).map((m) => ({ role: m.role, content: m.text })),
         }),
       });
       if (res.ok) {
-        const json = (await res.json()) as { text?: string; choices?: string[] };
+        const json = (await res.json()) as { text?: string; choices?: string[]; appointment?: Appointment };
         reply = json.text || reply;
+        setPendingAppt(json.appointment);
         setChoices(Array.isArray(json.choices) ? json.choices : []);
       }
     } catch {
@@ -334,15 +343,17 @@ export function DemoChat({
 
       <div className="flex flex-1 flex-col gap-3 overflow-y-auto px-5 py-5 text-[0.95rem] bg-(--demo-soft)/45">
         {messages.map((m, i) => (
-          <div
-            key={i}
-            className={cn(
-              "max-w-[88%] rounded-2xl px-4 py-2.5 whitespace-pre-line",
-              m.role === "user" ? "ml-auto rounded-br-sm bg-(--demo-soft)" : "rounded-bl-sm bg-white shadow-sm ring-1 ring-black/5",
-            )}
-          >
-            {m.text}
-          </div>
+          <Fragment key={i}>
+            <div
+              className={cn(
+                "max-w-[88%] rounded-2xl px-4 py-2.5 whitespace-pre-line",
+                m.role === "user" ? "ml-auto rounded-br-sm bg-(--demo-soft)" : "rounded-bl-sm bg-white shadow-sm ring-1 ring-black/5",
+              )}
+            >
+              {m.text}
+            </div>
+            {m.appointment && <CalendarCard appointment={m.appointment} />}
+          </Fragment>
         ))}
         {thinking && (
           <div className="flex w-fit gap-1 rounded-2xl rounded-bl-sm bg-white shadow-sm ring-1 ring-black/5 px-4 py-3.5">

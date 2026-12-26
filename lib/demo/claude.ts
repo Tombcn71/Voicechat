@@ -1,5 +1,8 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { Site } from "./scrape";
+import { amsterdamToUtc, todayLine, type Appointment } from "./appointment";
+import { book, freeSlots } from "@/lib/calendar";
+import type { CalendarConnection } from "@/lib/calendar/store";
 import { saveLead } from "./leads";
 import { estimateVolume, euro, parsePriceList, quote, type QuoteResult } from "./price";
 
@@ -80,6 +83,16 @@ async function requestConfig(site: Site): Promise<DemoConfig> {
   return { name: (parsed.name || site.name).trim(), greeting: parsed.greeting.trim(), quickReplies };
 }
 
+/** The same prompt without the demo framing, for an assistant that really sits on the customer's website. */
+function liveWording(prompt: string, name: string): string {
+  return prompt
+    .replace(`Esto es una DEMO para que ${name} vea cómo funcionaría Klerk AI en su web.`, `Atiendes a los visitantes de la web de ${name}.`)
+    .replace(
+      "en esta demo no hay agenda real, pero deja claro que queda anotado y que el equipo lo confirmará",
+      "deja claro que queda anotado y que el equipo lo confirmará si hace falta",
+    );
+}
+
 export type ChatTurn = { role: "user" | "assistant"; content: string };
 
 export async function answer(
@@ -88,8 +101,15 @@ export async function answer(
   turns: ChatTurn[],
   kind: "demo" | "self" = "demo",
   assistant = "",
-): Promise<string> {
-  const system =
+  notifyTo?: string,
+  /** On a customer's real website: no demo wording. */
+  live = false,
+  /** The owner's connected calendar: Klerk then offers real free times and books them. */
+  calendar: CalendarConnection | null = null,
+  /** The owner of the assistant on a real website: requests are stored for them. */
+  ownerId?: string,
+): Promise<{ text: string; appointment?: Appointment }> {
+  const baseSystem =
     kind === "self"
       ? "Je bent de slimme assistent van Klerk AI en praat met bezoekers van de website van Klerk AI. " +
         "Je bezoeker is meestal een ondernemer die wil weten wat Klerk voor zijn bedrijf kan doen.\n" +
@@ -145,6 +165,16 @@ export async function answer(
               "aclarando que es una indicación según el tamaño medio. No menciones suplementos por planta ni otros extras que no estén en <web>. Después de la cifra pregunta UNA vez si además hay residuos de obra (suelos, cocina, escombros, madera). NUNCA preguntes al cliente cuántos m³: no lo sabe. Pregunta qué es y mídelo en algo que sí conoce: suelos en m² de habitación, encimera en metros, ventanas/marcos en m², y para madera, escombros u obra suelta ofrece opciones de volumen con un botón: `OPCIONES: Un par de piezas | Un remolque lleno | Una furgoneta llena` (en neerlandés: Een paar stukken | Een aanhanger vol | Een bestelbus vol), que tú conviertes a m³ (1 m³, 2 m³, 10 m³). Añádelo con calculate_price usando los artículos de obra de <web> (por ejemplo residuos de obra por m³, laminado por m²). Luego pregunta si está de acuerdo y sigue con la solicitud.\n\n" +
               `<web>\n${knowledge}\n</web>`
       );
+  const system =
+    kind === "demo"
+      ? (live ? liveWording(baseSystem, name) : baseSystem) +
+        `\n\n${todayLine()}\n` +
+        "- APPOINTMENT: when the customer agrees a concrete day and time, pass it as `start` (YYYY-MM-DDTHH:mm, Amsterdam time) in submit_request, " +
+        "and confirm the day and time in one short sentence; a card below your message lets the customer add it to their calendar. " +
+        (calendar
+          ? "Use check_availability to see the real free times and offer two or three of them in one short sentence; never invent times. When the customer picks one, call submit_request with that exact `start`. If the tool answers that the time is taken, offer other free times. Never book in the past."
+          : "If they name no time, suggest one on a working day between 09:00 and 17:00. Never book in the past.")
+      : baseSystem;
   const list = parsePriceList(knowledge);
   const tools: Anthropic.Beta.BetaTool[] = [];
   if (kind === "demo" && list.items.length >= 1) {
@@ -182,6 +212,13 @@ export async function answer(
       },
     });
   }
+  if (kind === "demo" && calendar) {
+    tools.push({
+      name: "check_availability",
+      description: "The next free appointment times in the business's real calendar (Amsterdam time). Use before proposing a time.",
+      input_schema: { type: "object", properties: {} },
+    });
+  }
   if (kind === "demo") {
     tools.push({
       name: "submit_request",
@@ -197,6 +234,8 @@ export async function answer(
           place: { type: "string" },
           floor: { type: "string", description: "Floor / accessibility, e.g. ground floor" },
           preferred_day: { type: "string" },
+          start: { type: "string", description: "Agreed appointment start, YYYY-MM-DDTHH:mm in Amsterdam time" },
+          duration_minutes: { type: "integer", minimum: 15, maximum: 240, description: "Default 30" },
           description: { type: "string", description: "Anything else worth knowing" },
           price_accepted: { type: "boolean" },
           items: {
@@ -215,6 +254,7 @@ export async function answer(
 
   const messages: Anthropic.Beta.BetaMessageParam[] = turns.map((t) => ({ role: t.role, content: t.content }));
   let lastQuote: QuoteResult | null = null;
+  let appointment: Appointment | undefined;
   for (let round = 0; round < 5; round++) {
     const res = await getClient().beta.messages.create({
       model: MODEL,
@@ -233,7 +273,7 @@ export async function answer(
     if (res.stop_reason !== "tool_use") {
       const text = textOf(res.content);
       if (!text) throw new Error("empty");
-      return text;
+      return { text, appointment };
     }
     // Run the tools and hand the results back; thinking blocks go back unchanged.
     messages.push({ role: "assistant", content: res.content });
@@ -254,9 +294,38 @@ export async function answer(
           total: euro(lastQuote.totalCents),
           not_found_ask_customer: lastQuote.unknown,
         };
+      } else if (block.name === "check_availability" && calendar) {
+        try {
+          const slots = await freeSlots(calendar);
+          output = slots.length > 0 ? { slots: slots.map((x) => ({ start: x.start, say: x.label })) } : { slots: [], note: "No free times in the next two weeks; offer to be contacted instead." };
+        } catch (e) {
+          console.error("availability failed", e instanceof Error ? e.message : e);
+          output = { error: "calendar unavailable; take the request and say the business will confirm a time." };
+        }
       } else if (block.name === "submit_request") {
         const items = (input.items as { name: string; quantity?: number }[] | undefined) ?? [];
         const q = items.length > 0 && list.items.length > 0 ? quote(list, items) : lastQuote;
+        const startMs = input.start ? amsterdamToUtc(String(input.start)) : null;
+        let booked: "booked" | "taken" | "none" = "none";
+        if (startMs !== null && startMs > Date.now() && calendar) {
+          const minutes = Math.min(240, Math.max(15, Number(input.duration_minutes) || calendar.settings.minutes));
+          try {
+            booked = await book(calendar.userId, {
+              title: `${String(input.name ?? "Klant")}: afspraak via Klerk`,
+              start: new Date(startMs).toISOString(),
+              end: new Date(startMs + minutes * 60000).toISOString(),
+              details: [`Telefoon: ${String(input.phone ?? "")}`, input.email ? `E-mail: ${String(input.email)}` : "", input.description ? String(input.description) : ""].filter(Boolean).join("\n"),
+              location: input.place ? String(input.place) : undefined,
+            });
+          } catch (e) {
+            console.error("booking failed", e instanceof Error ? e.message : e);
+          }
+        }
+        if (booked === "taken") {
+          output = { ok: false, error: "That time was just taken. Offer other free times (use check_availability)." };
+          results.push({ type: "tool_result", tool_use_id: block.id, content: JSON.stringify(output) });
+          continue;
+        }
         const r = await saveLead({
           company: name,
           name: String(input.name ?? ""),
@@ -264,12 +333,26 @@ export async function answer(
           email: input.email ? String(input.email) : undefined,
           place: input.place ? String(input.place) : undefined,
           floor: input.floor ? String(input.floor) : undefined,
-          preferredDay: input.preferred_day ? String(input.preferred_day) : undefined,
+          preferredDay: input.start ? `${String(input.start).replace("T", " ")}${input.preferred_day ? ` (${String(input.preferred_day)})` : ""}` : input.preferred_day ? String(input.preferred_day) : undefined,
           description: input.description ? String(input.description) : undefined,
           quote: q,
           priceAccepted: Boolean(input.price_accepted),
           conversation: turns,
+          notifyTo,
+          inCalendar: booked === "booked",
+          ownerId: calendar?.userId ?? ownerId,
+          appointmentStart: startMs !== null && startMs > Date.now() ? new Date(startMs) : undefined,
         });
+        if (startMs !== null && startMs > Date.now()) {
+          const minutes = Math.min(240, Math.max(15, Number(input.duration_minutes) || 30));
+          appointment = {
+            title: `Afspraak bij ${name}`,
+            start: new Date(startMs).toISOString(),
+            end: new Date(startMs + minutes * 60000).toISOString(),
+            details: String(input.description ?? "").slice(0, 300),
+            location: input.place ? String(input.place) : undefined,
+          };
+        }
         output = { ok: true, stored: r.saved, mailed: r.mailed, note: "Request passed on. Confirm to the customer in one short sentence." };
       } else {
         output = { error: "unknown tool" };

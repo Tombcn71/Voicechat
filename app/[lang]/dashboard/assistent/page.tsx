@@ -5,8 +5,8 @@ import { Page } from "@/components/design/pages/dashboard-assistent";
 import { getAssistantForUser } from "@/lib/assistants";
 
 export const metadata: Metadata = {
-  title: "Mijn Klerk — Klerk AI",
-  description: "Zet Klerk klaar op je website.",
+  title: "Koppelingen — Klerk AI",
+  description: "Koppel je agenda en zet Klerk op je website.",
   robots: { index: false, follow: false },
 };
 
@@ -16,7 +16,7 @@ async function Setup() {
   return (
     <Page
       assistant={
-        a && { key: a.key, siteUrl: a.siteUrl, name: a.data.site.name, assistantName: a.assistantName, position: a.position }
+        a && { key: a.key, siteUrl: a.siteUrl, name: a.data.site.name, assistantName: a.assistantName, position: a.position, prices: a.prices, notifyEmail: a.notifyEmail }
       }
     />
   );

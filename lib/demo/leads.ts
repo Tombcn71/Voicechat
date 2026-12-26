@@ -14,6 +14,14 @@ export type LeadInput = {
   quote?: QuoteResult | null;
   priceAccepted: boolean;
   conversation: { role: string; content: string }[];
+  /** The customer's own address; without it the shared LEAD_NOTIFY_EMAIL is used. */
+  notifyTo?: string;
+  /** The appointment is already in the owner's calendar. */
+  inCalendar?: boolean;
+  /** The owner (Clerk user) this request belongs to; with it the request always lands in their dashboard. */
+  ownerId?: string;
+  /** UTC start of the agreed appointment. */
+  appointmentStart?: Date;
 };
 
 /** The request as plain text: everything needed to decide whether a trip is worth it. */
@@ -27,7 +35,8 @@ export function leadText(l: LeadInput): string {
     l.email ? `E-mail: ${l.email}` : "",
     l.place ? `Plaats: ${l.place}` : "",
     l.floor ? `Verdieping: ${l.floor}` : "",
-    l.preferredDay ? `Voorkeursdag: ${l.preferredDay}` : "",
+    l.preferredDay ? `${l.inCalendar ? "Afspraak" : "Voorkeursdag"}: ${l.preferredDay}` : "",
+    l.inCalendar ? "Deze afspraak staat al in je agenda." : "",
     "",
     l.priceAccepted
       ? "De klant heeft de prijs gezien en is akkoord."
@@ -47,7 +56,7 @@ export function leadText(l: LeadInput): string {
 /** Mail the request. Only when RESEND_API_KEY and LEAD_NOTIFY_EMAIL are set. */
 async function notify(l: LeadInput): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
-  const to = process.env.LEAD_NOTIFY_EMAIL;
+  const to = l.notifyTo || process.env.LEAD_NOTIFY_EMAIL;
   if (!key || !to) return false;
   const from = process.env.LEAD_FROM_EMAIL || "Klerk AI <onboarding@resend.dev>";
   const total = l.quote && l.quote.lines.length > 0 ? ` — ${euro(l.quote.totalCents)}` : "";
@@ -68,18 +77,18 @@ async function notify(l: LeadInput): Promise<boolean> {
  */
 export async function saveLead(l: LeadInput): Promise<{ saved: boolean; mailed: boolean }> {
   let saved = false;
-  const sql = process.env.LEADS_TO_DB === "1" ? db() : null;
+  const sql = l.ownerId || process.env.LEADS_TO_DB === "1" ? db() : null;
   if (sql) {
     try {
       await ensureLeadsTable();
       await sql`
         insert into klerk_leads
-          (company, name, phone, email, place, floor, preferred_day, description, items, total_cents, price_accepted, conversation)
+          (company, name, phone, email, place, floor, preferred_day, description, items, total_cents, price_accepted, conversation, user_id, appointment_start, in_calendar)
         values
           (${l.company}, ${l.name}, ${l.phone}, ${l.email ?? null}, ${l.place ?? null}, ${l.floor ?? null},
            ${l.preferredDay ?? null}, ${l.description ?? null},
            ${sql.json((l.quote?.lines ?? []) as never)}, ${l.quote?.totalCents ?? null}, ${l.priceAccepted},
-           ${sql.json(l.conversation as never)})
+           ${sql.json(l.conversation as never)}, ${l.ownerId ?? null}, ${l.appointmentStart ?? null}, ${Boolean(l.inCalendar)})
       `;
       saved = true;
     } catch (e) {

@@ -13,6 +13,8 @@ const view = (a: NonNullable<Awaited<ReturnType<typeof getAssistantForUser>>>) =
   name: a.data.site.name,
   assistantName: a.assistantName,
   position: a.position,
+  prices: a.prices,
+  notifyEmail: a.notifyEmail,
 });
 
 /** The signed-in user's assistant (or null). */
@@ -39,14 +41,17 @@ export async function POST(request: Request) {
   return NextResponse.json({ assistant: view(a) });
 }
 
-/** Settings: the name on the button and the corner it floats in. */
+/** Settings: button name, corner, prices and where requests are mailed. */
 export async function PATCH(request: Request) {
   const { userId } = await auth();
   if (!userId) return NextResponse.json({ error: "auth" }, { status: 401 });
-  const body = (await request.json().catch(() => null)) as { assistantName?: unknown; position?: unknown } | null;
+  const body = (await request.json().catch(() => null)) as { assistantName?: unknown; position?: unknown; prices?: unknown; notifyEmail?: unknown } | null;
   const position: Position | undefined = body?.position === "left" || body?.position === "right" ? body.position : undefined;
   const assistantName = typeof body?.assistantName === "string" ? body.assistantName.trim() : undefined;
-  await updateSettings(userId, { assistantName, position });
+  const prices = typeof body?.prices === "string" ? body.prices : undefined;
+  const email = typeof body?.notifyEmail === "string" ? body.notifyEmail.trim() : undefined;
+  if (email && !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(email)) return NextResponse.json({ error: "email" }, { status: 400 });
+  await updateSettings(userId, { assistantName, position, prices, notifyEmail: email });
   const a = await getAssistantForUser(userId);
   return NextResponse.json({ assistant: a ? view(a) : null });
 }

@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { db } from "@/lib/demo/db";
 import type { DemoData } from "@/lib/demo/types";
+import { documentsText } from "@/lib/files";
 
 export type Position = "left" | "right";
 
@@ -13,6 +14,10 @@ export type Assistant = {
   /** Name shown on the button ("Vraag het {name}"); empty means Klerk. */
   assistantName: string;
   position: Position;
+  /** One line per service: "Jaarrekening eenmanszaak: € 450". Added to what Klerk knows. */
+  prices: string;
+  /** Where requests and appointments are mailed. */
+  notifyEmail: string;
   data: DemoData;
 };
 
@@ -33,7 +38,10 @@ function ensureTable(): Promise<void> {
       created_at timestamptz not null default now(),
       updated_at timestamptz not null default now()
     )
-  `.then(() => undefined));
+  `
+    .then(() => sql`alter table klerk_assistants add column if not exists prices text not null default ''`)
+    .then(() => sql`alter table klerk_assistants add column if not exists notify_email text not null default ''`)
+    .then(() => undefined));
 }
 
 type Row = {
@@ -43,6 +51,8 @@ type Row = {
   site_url: string;
   assistant_name: string;
   position: string;
+  prices: string;
+  notify_email: string;
   data: DemoData;
 };
 
@@ -53,6 +63,8 @@ const toAssistant = (r: Row): Assistant => ({
   siteUrl: r.site_url,
   assistantName: r.assistant_name,
   position: r.position === "left" ? "left" : "right",
+  prices: r.prices ?? "",
+  notifyEmail: r.notify_email ?? "",
   data: r.data,
 });
 
@@ -94,7 +106,7 @@ export async function saveAssistant(userId: string, siteUrl: string, data: DemoD
   return toAssistant(row);
 }
 
-export async function updateSettings(userId: string, settings: { assistantName?: string; position?: Position }): Promise<void> {
+export async function updateSettings(userId: string, settings: { assistantName?: string; position?: Position; prices?: string; notifyEmail?: string }): Promise<void> {
   const sql = db();
   if (!sql) return;
   await ensureTable();
@@ -102,4 +114,14 @@ export async function updateSettings(userId: string, settings: { assistantName?:
     await sql`update klerk_assistants set assistant_name = ${settings.assistantName.slice(0, 40)}, updated_at = now() where user_id = ${userId}`;
   if (settings.position)
     await sql`update klerk_assistants set position = ${settings.position}, updated_at = now() where user_id = ${userId}`;
+  if (settings.prices !== undefined)
+    await sql`update klerk_assistants set prices = ${settings.prices.slice(0, 6000)}, updated_at = now() where user_id = ${userId}`;
+  if (settings.notifyEmail !== undefined)
+    await sql`update klerk_assistants set notify_email = ${settings.notifyEmail.slice(0, 200)}, updated_at = now() where user_id = ${userId}`;
+}
+
+/** Everything Klerk knows. The owner's own prices and documents come first, the website after: if it ever has to be cut, the website goes. */
+export async function knowledgeFor(a: Assistant): Promise<string> {
+  const own = [a.prices.trim() ? `Prijzen:\n${a.prices.trim()}` : "", await documentsText(a.userId)].filter(Boolean).join("\n\n");
+  return own ? `${own}\n\nWebsite:\n${a.data.knowledge}` : a.data.knowledge;
 }

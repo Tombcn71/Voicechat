@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { getAssistantByKey } from "@/lib/assistants";
+import { getAssistantByKey, knowledgeFor } from "@/lib/assistants";
 import { getAccount, hasAccess } from "@/lib/billing/accounts";
 import { EmbedChat } from "@/components/landing/embed-chat";
 import { getDictionary } from "@/lib/i18n";
@@ -20,7 +20,8 @@ async function Embed({ params, searchParams }: { params: PageProps<"/embed/[key]
   const { data } = assistant;
   return (
     <EmbedChat
-      data={data}
+      data={{ ...data, knowledge: await knowledgeFor(assistant) }}
+      assistantKey={assistant.key}
       assistantName={assistant.assistantName}
       side={side}
       device={device}

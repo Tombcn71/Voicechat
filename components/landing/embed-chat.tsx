@@ -13,12 +13,14 @@ const isAboutCost = (q: string) => /tarie|prijs|prijz|kost|precio|tarifa|price|p
 export function EmbedChat({
   data,
   assistantName,
+  assistantKey,
   side,
   device,
   labels,
 }: {
   data: DemoData;
   assistantName: string;
+  assistantKey: string;
   side: "left" | "right";
   device: "desktop" | "mobile";
   labels: Dict["demo"]["chat"];
@@ -35,6 +37,7 @@ export function EmbedChat({
       <DemoChat
         name={data.site.name}
         assistantName={assistantName}
+        assistantKey={assistantKey}
         greeting={data.greeting}
         quickReplies={[...data.quickReplies].sort((a, b) => Number(isAboutCost(a)) - Number(isAboutCost(b)))}
         knowledge={data.knowledge}
